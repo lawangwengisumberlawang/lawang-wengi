@@ -1,0 +1,3272 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LAWANG WENGI — Sistem Manajemen Terpadu Bazar UMKM & Pentas Seni Malam</title>
+
+  <!-- Google Fonts: Cinzel (Royal Serif) & Plus Jakarta Sans (Clean Modern UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            midnight: {
+              950: '#050D1C',
+              900: '#071326',
+              800: '#0B1D3A',
+              700: '#10264B',
+              600: '#183668'
+            },
+            gold: {
+              300: '#F8DF94',
+              400: '#F3C65F',
+              500: '#D4AF37',
+              600: '#B8860B',
+              700: '#8A6406'
+            }
+          },
+          fontFamily: {
+            serif: ['Cinzel', 'serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif']
+          },
+          boxShadow: {
+            'gold': '0 4px 20px -2px rgba(212, 175, 55, 0.25)',
+            'gold-lg': '0 10px 30px -5px rgba(212, 175, 55, 0.35)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Chart.js via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- SheetJS / XLSX via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <!-- QRCode.js via CDN untuk Smart QR Check-In & E-Pass -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    /* ==========================================================================
+       CUSTOM STYLES: ROYAL MIDNIGHT & WARM GOLD 3D DEPTH EDITION
+       ========================================================================== */
+    :root {
+      --bg-primary: #060F21;
+      --bg-secondary: #0B1D3A;
+      --surface-card: rgba(16, 38, 75, 0.78);
+      --gold-primary: #D4AF37;
+      --gold-light: #F8DF94;
+      --gold-dark: #9A6E08;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      background-image: 
+        radial-gradient(ellipse at 20% 0%, rgba(243, 198, 95, 0.14) 0%, transparent 50%),
+        radial-gradient(ellipse at 85% 95%, rgba(29, 78, 168, 0.35) 0%, transparent 55%),
+        radial-gradient(circle at 50% 45%, rgba(16, 38, 75, 0.6) 0%, #050C1B 100%);
+      color: #F8FAFC;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Animasi Bintang Malam & Cahaya Nebula 3D */
+    .starfield {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image: 
+        radial-gradient(1.5px 1.5px at 25px 35px, rgba(248, 223, 148, 0.8), rgba(0,0,0,0)),
+        radial-gradient(2px 2px at 110px 150px, rgba(255, 255, 255, 0.65), rgba(0,0,0,0)),
+        radial-gradient(1.5px 1.5px at 230px 90px, rgba(212, 175, 55, 0.75), rgba(0,0,0,0)),
+        radial-gradient(2px 2px at 340px 240px, rgba(255, 255, 255, 0.55), rgba(0,0,0,0)),
+        radial-gradient(1.5px 1.5px at 470px 60px, rgba(243, 198, 95, 0.65), rgba(0,0,0,0));
+      background-size: 520px 320px;
+      animation: twinkle 10s infinite alternate ease-in-out;
+    }
+
+    /* Lentera Cahaya Emas Mengambang */
+    .ambient-orb-1 {
+      position: fixed;
+      top: -10%;
+      right: 5%;
+      width: 420px;
+      height: 420px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(212, 175, 55, 0.14) 0%, rgba(212, 175, 55, 0) 70%);
+      filter: blur(28px);
+      pointer-events: none;
+      z-index: 0;
+      animation: floatOrb 14s infinite alternate ease-in-out;
+    }
+    .ambient-orb-2 {
+      position: fixed;
+      bottom: -12%;
+      left: 18%;
+      width: 480px;
+      height: 480px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(30, 82, 179, 0.25) 0%, rgba(11, 29, 58, 0) 70%);
+      filter: blur(36px);
+      pointer-events: none;
+      z-index: 0;
+      animation: floatOrb 18s infinite alternate-reverse ease-in-out;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(-25px, 25px, 0) scale(1.08); }
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.5; }
+      100% { opacity: 0.95; }
+    }
+
+    /* Glassmorphism 3D Surface dengan Bevel Atas & Bayangan Dalam */
+    .glass-card {
+      background: linear-gradient(155deg, rgba(23, 52, 102, 0.84) 0%, rgba(10, 25, 54, 0.94) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(248, 223, 148, 0.42);
+      border-left: 1px solid rgba(212, 175, 55, 0.28);
+      border-right: 1px solid rgba(212, 175, 55, 0.16);
+      border-bottom: 2px solid rgba(3, 8, 20, 0.85);
+      box-shadow: 
+        0 14px 32px -6px rgba(2, 6, 18, 0.72),
+        0 4px 12px -2px rgba(212, 175, 55, 0.08),
+        inset 0 1px 1px rgba(255, 255, 255, 0.14);
+    }
+
+    .glass-card-hover {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+    }
+    .glass-card-hover:hover {
+      border-top-color: rgba(248, 223, 148, 0.75);
+      border-left-color: rgba(243, 198, 95, 0.5);
+      transform: translateY(-4px);
+      box-shadow: 
+        0 20px 38px -8px rgba(2, 6, 18, 0.85),
+        0 8px 22px -4px rgba(212, 175, 55, 0.22),
+        inset 0 1px 2px rgba(255, 255, 255, 0.2);
+    }
+
+    /* Ikon 3D Timbul (Embossed Icon Box) */
+    .icon-box-3d {
+      box-shadow: 
+        0 8px 18px -4px rgba(0, 0, 0, 0.55),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.28),
+        inset 0 -2px 3px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Gradien Teks & Tombol Emas Metalik 3D Tactile */
+    .text-gold-gradient {
+      background: linear-gradient(135deg, #FFF1BE 0%, #F3C65F 35%, #D4AF37 70%, #9A6E08 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #F8DF94 0%, #E5B942 45%, #B8860B 100%);
+      color: #060F21;
+      font-weight: 800;
+      border-top: 1px solid rgba(255, 255, 255, 0.75);
+      border-left: 1px solid rgba(255, 255, 255, 0.4);
+      border-right: 1px solid rgba(138, 100, 6, 0.6);
+      border-bottom: 3px solid #785503;
+      box-shadow: 
+        0 8px 20px -4px rgba(212, 175, 55, 0.45),
+        0 4px 8px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .btn-gold:hover:not(:disabled) {
+      filter: brightness(1.07);
+      box-shadow: 
+        0 12px 26px -4px rgba(243, 198, 95, 0.6),
+        0 6px 12px rgba(0, 0, 0, 0.55),
+        inset 0 1px 1px rgba(255, 255, 255, 0.85);
+      transform: translateY(-2px);
+    }
+    .btn-gold:active:not(:disabled) {
+      transform: translateY(1.5px);
+      border-bottom-width: 1px;
+      box-shadow: 0 3px 10px rgba(212, 175, 55, 0.35);
+    }
+
+    /* Kotak Lapak 3D Keycap Style */
+    .booth-tile-3d {
+      border-bottom-width: 3px !important;
+      box-shadow: 
+        0 5px 10px rgba(0, 0, 0, 0.55),
+        inset 0 1px 1px rgba(255, 255, 255, 0.22);
+      transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .booth-tile-3d:hover {
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: 
+        0 10px 18px rgba(0, 0, 0, 0.7),
+        0 0 12px rgba(212, 175, 55, 0.35),
+        inset 0 1px 2px rgba(255, 255, 255, 0.35);
+    }
+    .booth-tile-3d:active {
+      transform: translateY(1px) scale(0.98);
+      border-bottom-width: 1px !important;
+    }
+
+    /* Ikon Navigasi Bawah Mode HP 3D Keycap */
+    .mobile-icon-3d {
+      background: linear-gradient(155deg, rgba(24, 54, 104, 0.9) 0%, rgba(8, 21, 46, 0.95) 100%);
+      border-top: 1px solid rgba(248, 223, 148, 0.35);
+      border-left: 1px solid rgba(212, 175, 55, 0.22);
+      border-right: 1px solid rgba(212, 175, 55, 0.15);
+      border-bottom: 3px solid #030814;
+      box-shadow:
+        0 6px 12px rgba(0, 0, 0, 0.65),
+        inset 0 1px 1px rgba(255, 255, 255, 0.22);
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .nav-btn:hover .mobile-icon-3d {
+      transform: translateY(-2px);
+      border-top-color: rgba(248, 223, 148, 0.65);
+    }
+    .nav-btn.mobile-tab-active .mobile-icon-3d {
+      background: linear-gradient(180deg, #F8DF94 0%, #E5B942 45%, #B8860B 100%);
+      color: #060F21 !important;
+      border-top: 1px solid rgba(255, 255, 255, 0.85);
+      border-left: 1px solid rgba(255, 255, 255, 0.45);
+      border-right: 1px solid rgba(138, 100, 6, 0.6);
+      border-bottom: 3px solid #785503;
+      transform: translateY(-5px) scale(1.06);
+      box-shadow:
+        0 10px 18px -3px rgba(212, 175, 55, 0.55),
+        0 4px 8px rgba(0, 0, 0, 0.6),
+        inset 0 1px 1px rgba(255, 255, 255, 0.8);
+    }
+    .nav-btn.mobile-tab-active .mobile-icon-3d svg {
+      color: #060F21 !important;
+      stroke-width: 2.35px;
+    }
+
+    /* Universal 3D Embossed Keycap Badges untuk Semua Ikon (Desktop, Header, Submenu, Aksi) */
+    .icon-keycap-3d {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(155deg, rgba(28, 63, 120, 0.92) 0%, rgba(8, 21, 46, 0.96) 100%);
+      border-top: 1px solid rgba(248, 223, 148, 0.42);
+      border-left: 1px solid rgba(212, 175, 55, 0.25);
+      border-right: 1px solid rgba(212, 175, 55, 0.16);
+      border-bottom: 3px solid #030814;
+      box-shadow:
+        0 6px 12px rgba(0, 0, 0, 0.62),
+        inset 0 1px 1px rgba(255, 255, 255, 0.25);
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .nav-btn:hover .icon-keycap-3d,
+    .subnav-btn:hover .icon-keycap-3d,
+    .header-icon-btn:hover {
+      transform: translateY(-2px);
+      border-top-color: rgba(248, 223, 148, 0.75);
+      box-shadow:
+        0 8px 16px rgba(0, 0, 0, 0.7),
+        0 0 10px rgba(212, 175, 55, 0.28),
+        inset 0 1px 1px rgba(255, 255, 255, 0.35);
+    }
+    .nav-btn.desktop-tab-active .icon-keycap-3d,
+    .subnav-btn.subnav-active .icon-keycap-3d,
+    .header-icon-btn.header-keycap-active {
+      background: linear-gradient(180deg, #F8DF94 0%, #E5B942 45%, #B8860B 100%);
+      color: #060F21 !important;
+      border-top: 1px solid rgba(255, 255, 255, 0.9);
+      border-left: 1px solid rgba(255, 255, 255, 0.45);
+      border-right: 1px solid rgba(138, 100, 6, 0.6);
+      border-bottom: 3px solid #785503;
+      transform: translateY(-2.5px) scale(1.06);
+      box-shadow:
+        0 8px 18px -2px rgba(212, 175, 55, 0.65),
+        0 3px 6px rgba(0, 0, 0, 0.6),
+        inset 0 1px 1px rgba(255, 255, 255, 0.85);
+    }
+    .nav-btn.desktop-tab-active .icon-keycap-3d svg,
+    .subnav-btn.subnav-active .icon-keycap-3d svg,
+    .header-icon-btn.header-keycap-active svg {
+      color: #060F21 !important;
+      stroke-width: 2.35px;
+    }
+    .header-icon-btn:active {
+      transform: translateY(1px) scale(0.97);
+      border-bottom-width: 1px;
+    }
+    .action-keycap-3d {
+      border-top: 1px solid rgba(255, 255, 255, 0.28);
+      border-bottom: 2.5px solid rgba(2, 6, 18, 0.85);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .action-keycap-3d:hover {
+      transform: translateY(-2px) scale(1.06);
+      box-shadow: 0 7px 14px rgba(0, 0, 0, 0.65), 0 0 10px rgba(212, 175, 55, 0.25);
+    }
+    .action-keycap-3d:active {
+      transform: translateY(1px) scale(0.97);
+      border-bottom-width: 1px;
+    }
+
+    html:not(.dark) .mobile-icon-3d,
+    html:not(.dark) .icon-keycap-3d {
+      background: linear-gradient(155deg, #FFFFFF 0%, #E2E8F0 100%);
+      border-top: 1px solid #FFFFFF;
+      border-left: 1px solid rgba(212, 175, 55, 0.4);
+      border-right: 1px solid #CBD5E1;
+      border-bottom: 3px solid #94A3B8;
+      box-shadow: 0 5px 10px rgba(15, 23, 42, 0.14);
+    }
+    html:not(.dark) .nav-btn.mobile-tab-active .mobile-icon-3d,
+    html:not(.dark) .nav-btn.desktop-tab-active .icon-keycap-3d,
+    html:not(.dark) .subnav-btn.subnav-active .icon-keycap-3d,
+    html:not(.dark) .header-icon-btn.header-keycap-active {
+      background: linear-gradient(180deg, #F8DF94 0%, #E5B942 45%, #B8860B 100%);
+      border-bottom: 3px solid #785503;
+    }
+
+    /* Animasi Mengambang Halus untuk Logo 3D */
+    .logo-float-3d {
+      animation: logoHover3D 6s ease-in-out infinite alternate;
+      filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.65)) drop-shadow(0 4px 14px rgba(212, 175, 55, 0.32));
+    }
+    @keyframes logoHover3D {
+      0% { transform: translateY(0px) scale(1); }
+      100% { transform: translateY(-4px) scale(1.015); }
+    }
+
+    /* Custom Scrollbar Emas */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #060F21;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #F3C65F, #9A6E08);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #F8DF94;
+    }
+
+    /* ==========================================================================
+       MODE TERANG (LIGHT MODE) OVERRIDES
+       ========================================================================== */
+    html:not(.dark) body {
+      background-color: #F1F5F9;
+      background-image:
+        radial-gradient(ellipse at 20% 0%, rgba(212, 175, 55, 0.16) 0%, transparent 50%),
+        radial-gradient(ellipse at 85% 95%, rgba(14, 116, 144, 0.12) 0%, transparent 55%),
+        linear-gradient(180deg, #F8FAFC 0%, #E2E8F0 100%);
+      color: #0F172A;
+    }
+    html:not(.dark) .starfield,
+    html:not(.dark) .ambient-orb-1,
+    html:not(.dark) .ambient-orb-2 {
+      opacity: 0.15;
+    }
+    html:not(.dark) .glass-card {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.94) 0%, rgba(241, 245, 249, 0.96) 100%);
+      border-top: 1px solid rgba(212, 175, 55, 0.55);
+      border-left: 1px solid rgba(212, 175, 55, 0.35);
+      border-right: 1px solid rgba(203, 213, 225, 0.8);
+      border-bottom: 2px solid rgba(148, 163, 184, 0.65);
+      box-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.12), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+      color: #0F172A;
+    }
+    html:not(.dark) #sidebarNav,
+    html:not(.dark) header,
+    html:not(.dark) #mobileBottomNav {
+      background: rgba(255, 255, 255, 0.92) !important;
+      border-color: rgba(212, 175, 55, 0.35) !important;
+    }
+    html:not(.dark) .text-white {
+      color: #0F172A !important;
+    }
+    html:not(.dark) .text-slate-200,
+    html:not(.dark) .text-slate-300 {
+      color: #334155 !important;
+    }
+    html:not(.dark) .text-slate-400 {
+      color: #64748B !important;
+    }
+    html:not(.dark) .text-gold-300,
+    html:not(.dark) .text-gold-400 {
+      color: #9A6E08 !important;
+    }
+    html:not(.dark) .text-gold-gradient {
+      background: linear-gradient(135deg, #9A6E08 0%, #B8860B 50%, #785503 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: none;
+    }
+    html:not(.dark) .form-input-gold {
+      background: #FFFFFF;
+      color: #0F172A;
+      border-color: rgba(184, 134, 11, 0.45);
+      box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+    html:not(.dark) .form-input-gold option {
+      background-color: #FFFFFF;
+      color: #0F172A;
+    }
+    html:not(.dark) .bg-midnight-950,
+    html:not(.dark) .bg-midnight-950\/60,
+    html:not(.dark) .bg-midnight-950\/90,
+    html:not(.dark) .bg-midnight-900\/75,
+    html:not(.dark) .bg-midnight-900\/80,
+    html:not(.dark) .bg-midnight-800 {
+      background-color: #F1F5F9 !important;
+    }
+    html:not(.dark) #liveNowContainer {
+      background: linear-gradient(135deg, #FEF9E7 0%, #F8FAFC 100%) !important;
+      border-bottom-color: #CBD5E1 !important;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08) !important;
+    }
+    html:not(.dark) .btn-gold,
+    html:not(.dark) .btn-gold span {
+      color: #060F21 !important;
+    }
+
+    /* ==========================================================================
+       SIMULASI TAMPILAN MODE HP (MOBILE PREVIEW) DI LAYAR DESKTOP
+       ========================================================================== */
+    body.force-mobile-view {
+      max-width: 430px;
+      margin: 0 auto;
+      border-left: 2px solid rgba(212, 175, 55, 0.4);
+      border-right: 2px solid rgba(212, 175, 55, 0.4);
+      box-shadow: 0 0 50px rgba(0, 0, 0, 0.75);
+      position: relative;
+    }
+    body.force-mobile-view #sidebarNav {
+      display: none !important;
+    }
+    body.force-mobile-view #mainWrapper {
+      padding-left: 0 !important;
+      padding-bottom: 5.5rem !important;
+    }
+    body.force-mobile-view #mobileBottomNav {
+      display: flex !important;
+      max-width: 430px;
+      margin: 0 auto;
+    }
+    body.force-mobile-view #mobileLogoWrap {
+      display: flex !important;
+    }
+    body.force-mobile-view #headerLocationWrap {
+      display: none !important;
+    }
+
+    /* Transisi Tab SPA */
+    .tab-pane {
+      animation: fadeSlideIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Gaya Input Form 3D Recessed */
+    .form-input-gold {
+      background: linear-gradient(180deg, rgba(4, 11, 24, 0.92) 0%, rgba(9, 22, 46, 0.88) 100%);
+      border: 1px solid rgba(212, 175, 55, 0.32);
+      border-top-color: rgba(0, 0, 0, 0.75);
+      color: #F8FAFC;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.65), 0 1px 0 rgba(255, 255, 255, 0.06);
+      transition: all 0.2s ease;
+    }
+    .form-input-gold option {
+      background-color: #0B1D3A;
+      color: #F8FAFC;
+      padding: 8px;
+    }
+    .form-input-gold:focus {
+      outline: none;
+      border-color: #F3C65F;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.6), 0 0 0 3px rgba(212, 175, 55, 0.25);
+    }
+
+    /* ==========================================================================
+       PRINT CSS KHUSUS EXPORT LAPORAN PDF RESMI BERKOP LAWANG WENGI
+       ========================================================================== */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+      }
+      .starfield, .ambient-orb-1, .ambient-orb-2, #sidebarNav, #mobileBottomNav, #toastContainer, .no-print {
+        display: none !important;
+      }
+      #mainWrapper {
+        margin-left: 0 !important;
+        padding: 0 !important;
+      }
+      #printArea {
+        display: block !important;
+        width: 100% !important;
+        color: #000 !important;
+      }
+      .glass-card {
+        background: #FFFFFF !important;
+        border: 1px solid #CBD5E1 !important;
+        box-shadow: none !important;
+        color: #000 !important;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th, td {
+        border: 1px solid #94A3B8 !important;
+        padding: 6px 8px !important;
+        color: #000 !important;
+        font-size: 11px !important;
+      }
+      th {
+        background-color: #F1F5F9 !important;
+        font-weight: bold !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-gold-500 selection:text-midnight-900">
+
+  <!-- Latar Bintang Malam & Cahaya Nebula 3D -->
+  <div class="starfield"></div>
+  <div class="ambient-orb-1"></div>
+  <div class="ambient-orb-2"></div>
+
+  <!-- Toast Notification Container (Sudut Kanan Atas) -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-[100] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ==========================================================================
+       LAYOUT UTAMA: DESKTOP SIDEBAR + MOBILE TOPBAR & BOTTOM NAV
+       ========================================================================== -->
+  <div class="relative z-10 flex min-h-screen">
+
+    <!-- SIDEBAR NAVIGASI 3D (DESKTOP) -->
+    <aside id="sidebarNav" class="hidden lg:flex lg:flex-col lg:w-72 lg:fixed lg:inset-y-0 bg-gradient-to-b from-midnight-950/95 via-midnight-900/95 to-midnight-950/95 backdrop-blur-2xl border-r border-gold-500/30 shadow-[10px_0_35px_rgba(2,6,18,0.85)] z-40">
+      <!-- Header Brand & Logo Utuh LAWANG WENGI -->
+      <div class="px-4 pt-5 pb-4 border-b border-gold-500/25 flex flex-col items-center text-center bg-gradient-to-b from-gold-500/[0.06] to-transparent">
+        <div class="w-full max-w-[215px] flex items-center justify-center logo-float-3d">
+          <img id="sidebarLogoImg" src="Logo Gerbang Malam LAWANG WENGI_2.png" alt="Logo LAWANG WENGI" class="w-full h-auto object-contain" onload="this.classList.remove('hidden'); document.getElementById('sidebarLogoSvg').classList.add('hidden');" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src='Logo Gerbang Malam LAWANG WENGI.png';}else{this.classList.add('hidden');document.getElementById('sidebarLogoSvg').classList.remove('hidden');}" />
+          <!-- Fallback Vektor Presisi Rasio 3:2 -->
+          <svg id="sidebarLogoSvg" viewBox="0 0 360 250" class="w-full h-auto hidden">
+            <defs>
+              <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#F8DF94" />
+                <stop offset="50%" stop-color="#D4AF37" />
+                <stop offset="100%" stop-color="#9A6E08" />
+              </linearGradient>
+              <linearGradient id="navyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#133163" />
+                <stop offset="100%" stop-color="#061124" />
+              </linearGradient>
+            </defs>
+            <path d="M126 125 L126 70 C126 38, 180 10, 180 10 C180 10, 234 38, 234 70 L234 125 Z" fill="url(#goldGrad)"/>
+            <path d="M135 125 L135 72 C135 46, 180 23, 180 23 C180 23, 225 46, 225 72 L225 125 Z" fill="#0B2249"/>
+            <path d="M143 125 L143 75 C143 53, 180 34, 180 34 C180 34, 217 53, 217 75 L217 125 Z" fill="#081A38"/>
+            <path d="M168 52 A14 14 0 1 0 181 69 A11 11 0 1 1 168 52 Z" fill="#F8DF94"/>
+            <circle cx="155" cy="54" r="1.4" fill="#F8DF94"/>
+            <circle cx="195" cy="48" r="1.2" fill="#FFFFFF"/>
+            <circle cx="204" cy="60" r="1.5" fill="#F8DF94"/>
+            <polygon points="184,56 205,47 205,125 184,125" fill="url(#goldGrad)"/>
+            <circle cx="189" cy="87" r="3.5" fill="none" stroke="#081A38" stroke-width="1.5"/>
+            <rect x="108" y="124" width="144" height="5" rx="2" fill="url(#goldGrad)"/>
+            <rect x="100" y="129" width="160" height="6" rx="2" fill="url(#goldGrad)"/>
+            <text x="180" y="173" text-anchor="middle" font-family="Cinzel, serif" font-weight="900" font-size="38" fill="url(#navyGrad)" stroke="url(#goldGrad)" stroke-width="2" paint-order="stroke">LAWANG</text>
+            <text x="180" y="210" text-anchor="middle" font-family="Cinzel, serif" font-weight="900" font-size="40" fill="url(#navyGrad)" stroke="url(#goldGrad)" stroke-width="2" paint-order="stroke">WENGI</text>
+            <path d="M98 232 Q185 208 268 220 Q192 240 98 232 Z" fill="url(#goldGrad)"/>
+          </svg>
+        </div>
+        <div class="mt-2.5 px-2 leading-tight">
+          <p id="sidebarLogoTaglineLine1" class="text-[11px] font-semibold text-gold-300 tracking-wide drop-shadow">Siji Panggonan - Akeh Gagasan</p>
+          <p id="sidebarLogoTaglineLine2" class="text-[11px] font-bold text-slate-300 tracking-wider uppercase mt-0.5">Mbangun Sumberlawang</p>
+        </div>
+      </div>
+
+      <!-- Menu Navigasi Utama -->
+      <nav class="flex-1 px-4 py-5 space-y-2 overflow-y-auto">
+        <button onclick="EventController.switchTab('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all text-left">
+          <span class="icon-keycap-3d w-9 h-9 rounded-xl text-gold-300 shrink-0">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          </span>
+          <span>Dashboard Utama</span>
+        </button>
+        <button onclick="EventController.switchTab('umkm')" data-nav="umkm" class="nav-btn w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all text-left">
+          <span class="icon-keycap-3d w-9 h-9 rounded-xl text-gold-300 shrink-0">
+            <i data-lucide="store" class="w-4 h-4"></i>
+          </span>
+          <span>Manajemen Bazar UMKM</span>
+        </button>
+        <button onclick="EventController.switchTab('seni')" data-nav="seni" class="nav-btn w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all text-left">
+          <span class="icon-keycap-3d w-9 h-9 rounded-xl text-gold-300 shrink-0">
+            <i data-lucide="music" class="w-4 h-4"></i>
+          </span>
+          <span>Pentas Seni & Rundown</span>
+        </button>
+        <button onclick="EventController.switchTab('galeri')" data-nav="galeri" class="nav-btn w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all text-left">
+          <span class="icon-keycap-3d w-9 h-9 rounded-xl text-gold-300 shrink-0">
+            <i data-lucide="images" class="w-4 h-4"></i>
+          </span>
+          <span>Galeri Foto</span>
+        </button>
+        <div class="space-y-1.5">
+          <button onclick="EventController.switchTab('pengaturan')" data-nav="pengaturan" class="nav-btn w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all text-left">
+            <span class="icon-keycap-3d w-9 h-9 rounded-xl text-gold-300 shrink-0">
+              <i data-lucide="settings" class="w-4 h-4"></i>
+            </span>
+            <span class="flex-1">Pengaturan & Data</span>
+            <span class="icon-keycap-3d w-7 h-7 rounded-lg text-gold-400 shrink-0">
+              <i id="settingsLockIconDesktop" data-lucide="lock" class="w-3.5 h-3.5"></i>
+            </span>
+          </button>
+          <!-- Sub-Menu Pengaturan pada Panel Navigasi -->
+          <div id="sidebarSettingsSubmenu" class="pl-4 pr-1 pt-0.5 pb-1 space-y-1.5 border-l border-gold-500/20 ml-5">
+            <button type="button" id="btnToggleProfil" onclick="EventController.openSettingsSubMenu('profil')" class="subnav-btn w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-xs font-medium text-slate-400 hover:text-gold-200 hover:bg-midnight-800/60 transition text-left">
+              <span class="icon-keycap-3d w-7 h-7 rounded-lg text-gold-400 shrink-0">
+                <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+              </span>
+              <span>Profil & Parameter</span>
+            </button>
+            <button type="button" id="btnToggleKas" onclick="EventController.openSettingsSubMenu('kas')" class="subnav-btn w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-xs font-medium text-slate-400 hover:text-gold-200 hover:bg-midnight-800/60 transition text-left">
+              <span class="icon-keycap-3d w-7 h-7 rounded-lg text-gold-400 shrink-0">
+                <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
+              </span>
+              <span>Keuangan & Kas</span>
+            </button>
+            <button type="button" id="btnToggleBackup" onclick="EventController.openSettingsSubMenu('backup')" class="subnav-btn w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-xs font-medium text-slate-400 hover:text-gold-200 hover:bg-midnight-800/60 transition text-left">
+              <span class="icon-keycap-3d w-7 h-7 rounded-lg text-gold-400 shrink-0">
+                <i data-lucide="database-backup" class="w-3.5 h-3.5"></i>
+              </span>
+              <span>Backup & Restore</span>
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Info Status Waktu WIB & Event -->
+      <div class="p-4 m-4 rounded-xl glass-card text-xs">
+        <div class="flex items-center justify-between text-gold-400 font-semibold mb-1">
+          <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_#34d399]"></span> Live WIB</span>
+          <span id="sidebarClock" class="font-mono text-gold-300">--:--:--</span>
+        </div>
+        <p id="sidebarEventTitle" class="text-white truncate font-bold tracking-wide">LAWANG WENGI</p>
+        <p id="sidebarEventDate" class="text-slate-400 text-[11px] mt-0.5">-</p>
+      </div>
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <div id="mainWrapper" class="flex-1 lg:pl-72 flex flex-col min-h-screen pb-24 lg:pb-8">
+
+      <!-- TOP HEADER BAR 3D -->
+      <header class="sticky top-0 z-30 bg-midnight-900/85 backdrop-blur-xl border-b border-gold-500/25 shadow-[0_8px_24px_rgba(2,6,18,0.6)] px-4 sm:px-8 py-3 flex items-center justify-between no-print">
+        <div class="flex items-center gap-3">
+          <!-- Logo Mobile -->
+          <div id="mobileLogoWrap" class="lg:hidden w-24 flex items-center justify-center shrink-0">
+            <img id="mobileLogoImg" src="Logo Gerbang Malam LAWANG WENGI_2.png" alt="Logo LAWANG WENGI" class="w-full h-auto object-contain drop-shadow-[0_4px_10px_rgba(212,175,55,0.4)]" onload="this.classList.remove('hidden'); document.getElementById('mobileLogoSvg').classList.add('hidden');" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src='Logo Gerbang Malam LAWANG WENGI.png';}else{this.classList.add('hidden');document.getElementById('mobileLogoSvg').classList.remove('hidden');}" />
+            <svg id="mobileLogoSvg" viewBox="0 0 360 250" class="w-full h-auto hidden">
+              <path d="M126 125 L126 70 C126 38, 180 10, 180 10 C180 10, 234 38, 234 70 L234 125 Z" fill="#D4AF37"/>
+              <path d="M143 125 L143 75 C143 53, 180 34, 180 34 C180 34, 217 53, 217 75 L217 125 Z" fill="#081A38"/>
+              <path d="M168 52 A14 14 0 1 0 181 69 A11 11 0 1 1 168 52 Z" fill="#F8DF94"/>
+              <polygon points="184,56 205,47 205,125 184,125" fill="#D4AF37"/>
+              <rect x="100" y="128" width="160" height="7" rx="2" fill="#D4AF37"/>
+              <text x="180" y="173" text-anchor="middle" font-family="Cinzel, serif" font-weight="900" font-size="38" fill="#0B2249" stroke="#D4AF37" stroke-width="2" paint-order="stroke">LAWANG</text>
+              <text x="180" y="210" text-anchor="middle" font-family="Cinzel, serif" font-weight="900" font-size="40" fill="#0B2249" stroke="#D4AF37" stroke-width="2" paint-order="stroke">WENGI</text>
+              <path d="M98 232 Q185 208 268 220 Q192 240 98 232 Z" fill="#D4AF37"/>
+            </svg>
+          </div>
+          <div>
+            <h2 id="pageHeaderTitle" class="font-serif text-lg sm:text-xl font-bold text-gold-gradient tracking-wide">Dashboard Eksekutif</h2>
+            <p id="pageHeaderSubtitle" class="text-xs text-slate-400 hidden sm:block">Ringkasan operasional bazar UMKM, jadwal panggung, dan arus kas kegiatan</p>
+          </div>
+        </div>
+
+        <!-- Quick Actions Header: Mode Gelap/Terang & Mode HP/Komputer (Icon Only 3D Keycap) -->
+        <div class="flex items-center gap-2.5">
+          <!-- Tombol Pengalih Mode Gelap / Terang -->
+          <button type="button" id="btnToggleTheme" onclick="EventController.toggleTheme()" title="Ganti Mode Gelap / Terang" aria-label="Ganti Mode Gelap / Terang" class="icon-keycap-3d header-icon-btn w-10 h-10 rounded-xl text-gold-300">
+            <i id="themeIcon" data-lucide="sun" class="w-4 h-4"></i>
+          </button>
+
+          <!-- Tombol Pengalih Mode HP / Komputer -->
+          <button type="button" id="btnToggleViewport" onclick="EventController.toggleViewportMode()" title="Mode HP" aria-label="Ganti Mode HP / Komputer" class="icon-keycap-3d header-icon-btn w-10 h-10 rounded-xl text-gold-300">
+            <i id="viewportIcon" data-lucide="smartphone" class="w-4 h-4"></i>
+          </button>
+
+          <div id="headerLocationWrap" class="hidden xl:flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-b from-midnight-800 to-midnight-950 border border-gold-500/30 shadow-inner text-xs text-gold-300">
+            <span class="icon-keycap-3d w-6 h-6 rounded-lg text-gold-400 shrink-0">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+            </span>
+            <span id="headerLocationBadge">Halaman Kantor Kecamatan Sumberlawang</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- ========================================================================
+           AREA HALAMAN DINAMIS SPA (5 MODUL UTAMA)
+           ======================================================================== -->
+      <main class="flex-1 px-4 sm:px-8 py-6 max-w-7xl w-full mx-auto">
+
+        <!-- 1. TAB DASHBOARD UTAMA -->
+        <section id="tab-dashboard" class="tab-pane space-y-6">
+          <!-- KPI Cards Grid 3D -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- KPI 1: Total Tenant & Okupansi -->
+            <div class="glass-card glass-card-hover rounded-2xl p-5 relative overflow-hidden">
+              <div class="flex items-start justify-between">
+                <div>
+                  <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Okupansi Lapak UMKM</p>
+                  <h3 id="kpiTenantCount" class="text-2xl sm:text-3xl font-bold text-white mt-1 drop-shadow">0 / 50</h3>
+                  <div class="mt-2 flex items-center gap-2">
+                    <span id="kpiOccupancyBadge" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-gold-500/20 text-gold-300 border border-gold-500/35 shadow-sm">0% Terisi</span>
+                    <span id="kpiLunasCount" class="text-xs text-emerald-400 font-medium">0 Lunas</span>
+                  </div>
+                </div>
+                <div class="p-3 rounded-xl bg-gradient-to-br from-gold-400/25 to-gold-600/10 border border-gold-400/40 text-gold-300 icon-box-3d">
+                  <i data-lucide="store" class="w-6 h-6"></i>
+                </div>
+              </div>
+              <div class="w-full bg-midnight-950 h-2 rounded-full mt-4 overflow-hidden shadow-inner border border-white/5">
+                <div id="kpiOccupancyBar" class="bg-gradient-to-r from-gold-600 via-gold-400 to-gold-300 h-full rounded-full transition-all duration-500 shadow-[0_0_10px_rgba(243,198,95,0.6)]" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <!-- KPI 2: Total Penampil Seni -->
+            <div class="glass-card glass-card-hover rounded-2xl p-5">
+              <div class="flex items-start justify-between">
+                <div>
+                  <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Penampil Pentas Seni</p>
+                  <h3 id="kpiSeniCount" class="text-2xl sm:text-3xl font-bold text-white mt-1 drop-shadow">0 Talenta</h3>
+                  <p id="kpiSeniDuration" class="text-xs text-slate-300 mt-2">Terdaftar dalam rundown panggung</p>
+                </div>
+                <div class="p-3 rounded-xl bg-gradient-to-br from-purple-400/25 to-purple-700/10 border border-purple-400/40 text-purple-300 icon-box-3d">
+                  <i data-lucide="mic-2" class="w-6 h-6"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tengah: Live Stage Monitor & Grafik -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Live Stage Monitor 3D Stage Box (6 Kolom) -->
+            <div class="lg:col-span-6 glass-card rounded-2xl p-6 flex flex-col justify-between border-gold-500/45 relative overflow-hidden">
+              <div class="absolute -top-12 -right-12 w-36 h-36 rounded-full bg-gold-500/10 blur-2xl pointer-events-none"></div>
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <div class="flex items-center gap-2">
+                    <span class="relative flex h-3 w-3">
+                      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-gold-400 opacity-75"></span>
+                      <span class="relative inline-flex rounded-full h-3 w-3 bg-gold-500 shadow-[0_0_8px_#D4AF37]"></span>
+                    </span>
+                    <h3 class="font-serif font-bold text-base text-gold-gradient tracking-wide">LIVE STAGE MONITOR</h3>
+                  </div>
+                  <span id="liveStageClockBadge" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-midnight-950/90 border border-gold-500/35 text-gold-300 shadow-inner">--:-- WIB</span>
+                </div>
+
+                <!-- Card Sedang Tampil -->
+                <div id="liveNowContainer" class="p-4 rounded-xl bg-gradient-to-br from-midnight-800/95 via-midnight-900 to-midnight-950 border-t border-gold-400/45 border-b-2 border-black shadow-[0_10px_24px_rgba(0,0,0,0.65)] mb-4">
+                  <!-- Diisi Dinamis oleh UIRenderer -->
+                </div>
+
+                <!-- Jadwal Berikutnya -->
+                <div>
+                  <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5">Antrean Panggung Berikutnya</h4>
+                  <div id="liveNextList" class="space-y-2.5">
+                    <!-- Diisi Dinamis -->
+                  </div>
+                </div>
+              </div>
+
+              <button onclick="EventController.switchTab('seni')" class="mt-5 w-full py-2.5 rounded-xl bg-gradient-to-b from-midnight-700 to-midnight-900 hover:from-midnight-600 hover:to-midnight-800 border-t border-gold-400/35 border-b-2 border-black shadow-md text-gold-300 text-xs font-semibold flex items-center justify-center gap-2 transition">
+                <span>Kelola Rundown Panggung</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <!-- Grafik Kategori UMKM (6 Kolom) -->
+            <div class="lg:col-span-6 glass-card glass-card-hover rounded-2xl p-6 flex flex-col">
+              <h3 class="font-serif font-bold text-base text-gold-300 mb-1">Komposisi Kategori UMKM</h3>
+              <p class="text-xs text-slate-400 mb-4">Distribusi tenant berdasarkan jenis usaha</p>
+              <div class="relative flex-1 min-h-[240px] flex items-center justify-center">
+                <canvas id="chartUmkmCategory"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ringkasan Data Pelapak Minimalis -->
+          <div class="glass-card rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-3.5">
+              <div>
+                <h3 class="font-serif font-bold text-base text-gold-300">Data Pelapak UMKM</h3>
+                <p class="text-xs text-slate-400">Daftar singkat pelapak bazar yang telah terdaftar</p>
+              </div>
+              <button type="button" onclick="EventController.switchTab('umkm')" class="text-xs font-semibold text-gold-300 hover:text-gold-200 flex items-center gap-1 transition">
+                <span>Lihat Semua</span>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+            <div id="dashboardPelapakList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <!-- Diisi Dinamis oleh UIRenderer.renderDashboard() -->
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. TAB MANAJEMEN BAZAR UMKM -->
+        <section id="tab-umkm" class="tab-pane hidden space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="font-serif text-xl font-bold text-gold-400">Direktori Tenant & Pemetaan Lapak</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Kelola pendaftaran pelaku UMKM, alokasi nomor booth, dan status pembayaran registrasi.</p>
+            </div>
+            <button id="btnAddTenantUmkm" type="button" disabled title="Masuk ke menu Pengaturan terlebih dahulu untuk mengaktifkan tombol ini" onclick="EventController.openUmkmModal()" class="btn-gold px-4 py-2.5 rounded-xl text-sm flex items-center justify-center gap-2 shrink-0 opacity-45 cursor-not-allowed">
+              <i data-lucide="lock" class="w-4 h-4"></i>
+              <span>Tambah Tenant UMKM</span>
+            </button>
+          </div>
+
+          <!-- Denah Visual Grid Lapak Interaktif -->
+          <div class="glass-card rounded-2xl p-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h4 class="font-serif text-sm font-bold text-gold-300 flex items-center gap-2.5">
+                  <span class="icon-keycap-3d w-8 h-8 rounded-lg text-gold-400 shrink-0">
+                    <i data-lucide="grid" class="w-4 h-4"></i>
+                  </span>
+                  <span>Denah Visual Lapak / Booth Bazar</span>
+                </h4>
+                <p class="text-xs text-slate-400">Klik nomor lapak untuk melihat detail penyewa atau mendaftarkan lapak kosong secara cepat.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-4 text-xs">
+                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-black border border-slate-500"></span> Kosong</span>
+                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-600 border border-emerald-400"></span> Lunas</span>
+                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-yellow-500 border border-yellow-300"></span> DP</span>
+                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-red-600 border border-red-400"></span> Belum</span>
+              </div>
+            </div>
+            <div id="boothGridContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+              <!-- Diisi Dinamis oleh UIRenderer -->
+            </div>
+          </div>
+
+          <!-- Filter & Pencarian UMKM -->
+          <div class="glass-card rounded-2xl p-4 flex flex-col md:flex-row gap-3">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="searchUmkm" type="text" placeholder="Cari nama usaha, pemilik, produk, atau nomor lapak..." oninput="UIRenderer.renderUmkmTable()" class="form-input-gold w-full pl-10 pr-4 py-2.5 rounded-xl text-sm">
+            </div>
+            <select id="filterUmkmCategory" onchange="UIRenderer.renderUmkmTable()" class="form-input-gold px-4 py-2.5 rounded-xl text-sm">
+              <option value="ALL">Semua Kategori</option>
+              <option value="Makanan">Makanan</option>
+              <option value="Minuman">Minuman</option>
+              <option value="Pakaian">Pakaian</option>
+              <option value="Teknologi">Teknologi</option>
+              <option value="Jasa">Jasa</option>
+              <option value="Hiburan">Hiburan</option>
+            </select>
+            <select id="filterUmkmStatus" onchange="UIRenderer.renderUmkmTable()" class="form-input-gold px-4 py-2.5 rounded-xl text-sm">
+              <option value="ALL">Semua Status Bayar</option>
+              <option value="Lunas">Lunas</option>
+              <option value="DP">DP</option>
+              <option value="Belum Bayar">Belum Bayar</option>
+            </select>
+          </div>
+
+          <!-- Tabel Data UMKM -->
+          <div class="glass-card rounded-2xl overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-gold-500/25 bg-midnight-950/60 text-xs font-semibold text-gold-300 uppercase tracking-wider">
+                    <th class="py-3.5 px-4">Lapak</th>
+                    <th class="py-3.5 px-4">Usaha & Pemilik</th>
+                    <th class="py-3.5 px-4">Kategori</th>
+                    <th class="py-3.5 px-4">Biaya Registrasi</th>
+                    <th class="py-3.5 px-4">Status</th>
+                    <th class="py-3.5 px-4 text-right">Aksi & E-Pass</th>
+                  </tr>
+                </thead>
+                <tbody id="umkmTableBody" class="divide-y divide-gold-500/15 text-sm">
+                  <!-- Diisi Dinamis -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. TAB PENTAS SENI & RUNDOWN -->
+        <section id="tab-seni" class="tab-pane hidden space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="font-serif text-xl font-bold text-gold-400">Rundown Panggung & Manajemen Talenta</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Atur jadwal tampil malam, pantau kesiapan soundcheck, dan cegah bentrok waktu panggung.</p>
+            </div>
+            <button id="btnAddPenampilSeni" type="button" disabled title="Masuk ke menu Pengaturan terlebih dahulu untuk mengaktifkan tombol ini" onclick="EventController.openSeniModal()" class="btn-gold px-4 py-2.5 rounded-xl text-sm flex items-center justify-center gap-2 shrink-0 opacity-45 cursor-not-allowed">
+              <i data-lucide="lock" class="w-4 h-4"></i>
+              <span>Tambah Penampil Seni</span>
+            </button>
+          </div>
+
+          <!-- Filter Rundown -->
+          <div class="glass-card rounded-2xl p-4 flex flex-col md:flex-row gap-3">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="searchSeni" type="text" placeholder="Cari nama grup/penampil, genre seni, atau koordinator..." oninput="UIRenderer.renderSeniTable()" class="form-input-gold w-full pl-10 pr-4 py-2.5 rounded-xl text-sm">
+            </div>
+          </div>
+
+          <!-- Tabel Rundown Panggung -->
+          <div class="glass-card rounded-2xl overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-gold-500/25 bg-midnight-950/60 text-xs font-semibold text-gold-300 uppercase tracking-wider">
+                    <th class="py-3.5 px-4">No</th>
+                    <th class="py-3.5 px-4">Penampil & Genre</th>
+                    <th class="py-3.5 px-4">Koordinator</th>
+                    <th class="py-3.5 px-4">Kebutuhan Teknis</th>
+                    <th class="py-3.5 px-4 text-right">Kontrol & Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="seniTableBody" class="divide-y divide-gold-500/15 text-sm">
+                  <!-- Diisi Dinamis -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. TAB GALERI FOTO -->
+        <section id="tab-galeri" class="tab-pane hidden space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="font-serif text-xl font-bold text-gold-400">Galeri Foto</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Arsip dokumentasi suasana kegiatan malam LAWANG WENGI tersusun dalam folder tanggal pelaksanaan.</p>
+            </div>
+            <button type="button" onclick="EventController.openGalleryModal()" class="btn-gold px-4 py-2.5 rounded-xl text-sm flex items-center justify-center gap-2 shrink-0">
+              <span>Unggah Foto Kegiatan</span>
+            </button>
+          </div>
+
+          <div id="galleryGridContainer" class="space-y-6">
+            <!-- Diisi Dinamis oleh UIRenderer.renderGalleryGrid() -->
+          </div>
+        </section>
+
+        <!-- 5. TAB PENGATURAN & DATA (TERPROTEKSI PASSWORD ADMIN) -->
+        <section id="tab-pengaturan" class="tab-pane hidden space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 glass-card rounded-2xl p-5 border-gold-500/35">
+            <div>
+              <h3 class="font-serif text-xl font-bold text-gold-400 flex items-center gap-2.5">
+                <span class="icon-keycap-3d w-9 h-9 rounded-xl text-emerald-400 shrink-0">
+                  <i data-lucide="shield-check" class="w-5 h-5"></i>
+                </span>
+                <span>Panel Pengaturan & Administrasi</span>
+              </h3>
+              <p class="text-xs text-slate-400 mt-1">Pilih sub-menu di bawah atau pada panel navigasi untuk mengelola profil acara, buku kas, dan cadangan data.</p>
+            </div>
+            <button type="button" onclick="EventController.lockAdminSettings()" class="action-keycap-3d px-4 py-2 rounded-xl bg-red-500/20 hover:bg-red-500/30 border border-red-400/40 text-red-300 text-xs font-semibold flex items-center gap-2 self-start sm:self-auto transition">
+              <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+              <span>Kunci Akses Pengaturan</span>
+            </button>
+          </div>
+
+          <!-- Tombol Akses Cepat Sub-Menu Pengaturan -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <button type="button" id="mobileSubBtn-profil" onclick="EventController.openSettingsSubMenu('profil')" class="glass-card px-4 py-3 rounded-xl text-left flex items-center gap-3 border border-gold-500/25 hover:border-gold-400 transition">
+              <span class="icon-keycap-3d w-10 h-10 rounded-xl text-gold-400 shrink-0">
+                <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+              </span>
+              <div>
+                <p class="text-xs font-bold text-white">Profil & Parameter</p>
+                <p class="text-[11px] text-slate-400">Identitas acara, logo & password</p>
+              </div>
+            </button>
+            <button type="button" id="mobileSubBtn-kas" onclick="EventController.openSettingsSubMenu('kas')" class="glass-card px-4 py-3 rounded-xl text-left flex items-center gap-3 border border-gold-500/25 hover:border-gold-400 transition">
+              <span class="icon-keycap-3d w-10 h-10 rounded-xl text-gold-400 shrink-0">
+                <i data-lucide="wallet" class="w-5 h-5"></i>
+              </span>
+              <div>
+                <p class="text-xs font-bold text-white">Keuangan & Kas</p>
+                <p class="text-[11px] text-slate-400">Buku kas operasional & cetak PDF</p>
+              </div>
+            </button>
+            <button type="button" id="mobileSubBtn-backup" onclick="EventController.openSettingsSubMenu('backup')" class="glass-card px-4 py-3 rounded-xl text-left flex items-center gap-3 border border-gold-500/25 hover:border-gold-400 transition">
+              <span class="icon-keycap-3d w-10 h-10 rounded-xl text-gold-400 shrink-0">
+                <i data-lucide="database-backup" class="w-5 h-5"></i>
+              </span>
+              <div>
+                <p class="text-xs font-bold text-white">Backup & Restore</p>
+                <p class="text-[11px] text-slate-400">Export Excel (.xlsx) & JSON</p>
+              </div>
+            </button>
+          </div>
+
+          <!-- SUB-PANEL 1: PROFIL & PARAMETER -->
+          <div id="subpanel-profil" class="settings-subpanel hidden glass-card rounded-2xl p-6 space-y-6">
+            <div class="border-b border-gold-500/20 pb-3">
+              <h4 class="font-serif text-base font-bold text-gold-300">Profil Kegiatan, Tampilan Logo & Keamanan Admin</h4>
+              <p class="text-xs text-slate-400">Sesuaikan informasi acara, kapasitas lapak, logo, tagline bawah logo, dan sandi admin.</p>
+            </div>
+
+            <form id="formSettings" onsubmit="EventController.saveSettings(event)" class="space-y-6">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold text-gold-300 mb-1.5">Nama Kegiatan *</label>
+                  <input id="setEventName" type="text" required value="LAWANG WENGI" class="form-input-gold w-full px-3.5 py-2.5 rounded-xl text-sm">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-gold-300 mb-1.5">Tanggal Pelaksanaan *</label>
+                  <input id="setEventDate" type="date" required class="form-input-gold w-full px-3.5 py-2.5 rounded-xl text-sm">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-gold-300 mb-1.5">Lokasi Penyelenggaraan *</label>
+                  <input id="setEventLocation" type="text" required value="Halaman Kantor Kecamatan Sumberlawang" class="form-input-gold w-full px-3.5 py-2.5 rounded-xl text-sm">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-gold-300 mb-1.5">Kapasitas Total Lapak UMKM *</label>
+                  <input id="setTotalBooths" type="number" min="1" max="500" required value="50" class="form-input-gold w-full px-3.5 py-2.5 rounded-xl text-sm">
+                </div>
+              </div>
+
+              <!-- Pengaturan Logo & Tagline -->
+              <div class="pt-4 border-t border-gold-500/20 space-y-4">
+                <h5 class="text-xs font-bold uppercase tracking-wider text-gold-400">Pengaturan Logo & Kata-Kata di Bawah Logo</h5>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">Tagline Baris Pertama</label>
+                    <input id="setTaglineLine1" type="text" oninput="EventController.livePreviewTagline()" value="Siji Panggonan - Akeh Gagasan" class="form-input-gold w-full px-3.5 py-2.5 rounded-xl text-sm">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">Tagline Baris Kedua</label>
+                    <input id="setTaglineLine2" type="text" oninput="EventController.livePreviewTagline()" value="Mbangun Sumberlawang" class="form-input-gold w-full px-3.5 py-2.5 rounded-xl text-sm">
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                  <label class="px-4 py-2 rounded-xl bg-midnight-800 hover:bg-midnight-700 border border-gold-500/35 text-xs font-semibold text-gold-300 cursor-pointer transition">
+                    <span>Ganti Logo Kustom (PNG/JPG)</span>
+                    <input type="file" accept="image/*" onchange="EventController.handleLogoUpload(event)" class="hidden">
+                  </label>
+                  <button type="button" onclick="EventController.resetLogoDefault()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-slate-300 transition">
+                    Kembalikan Logo Default
+                  </button>
+                </div>
+              </div>
+
+              <!-- Ganti Password Admin -->
+              <div class="pt-4 border-t border-gold-500/20">
+                <h5 class="text-xs font-bold uppercase tracking-wider text-gold-400 mb-3">Keamanan Akses Pengaturan</h5>
+                <div class="max-w-md">
+                  <label class="block text-xs font-semibold text-slate-300 mb-1.5">Password Admin Pengaturan</label>
+                  <input id="setAdminPassword" type="text" required value="km29" class="form-input-gold w-full px-3.5 py-2.5 rounded-xl text-sm font-mono">
+                  <p class="text-[11px] text-slate-400 mt-1">Gunakan sandi ini untuk membuka menu Pengaturan dan mengaktifkan tombol tambah data.</p>
+                </div>
+              </div>
+
+              <div class="flex justify-end pt-2">
+                <button type="submit" class="btn-gold px-6 py-2.5 rounded-xl text-sm flex items-center gap-2">
+                  <i data-lucide="save" class="w-4 h-4"></i>
+                  <span>Simpan Profil & Pengaturan</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- SUB-PANEL 2: KEUANGAN & KAS -->
+          <div id="subpanel-kas" class="settings-subpanel hidden space-y-6">
+            <div class="glass-card rounded-2xl p-6 space-y-5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gold-500/20 pb-4">
+                <div>
+                  <h4 class="font-serif text-base font-bold text-gold-300">Buku Kas Operasional Kegiatan</h4>
+                  <p class="text-xs text-slate-400">Otomatis menggabungkan pemasukan biaya registrasi lapak berstatus Lunas dengan transaksi manual.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <button type="button" onclick="ExportService.printPdfReport()" class="px-4 py-2.5 rounded-xl bg-midnight-800 hover:bg-midnight-700 border border-gold-500/35 text-gold-300 text-xs font-semibold flex items-center gap-2 transition">
+                    <i data-lucide="printer" class="w-4 h-4"></i>
+                    <span>Cetak / Export PDF</span>
+                  </button>
+                  <button type="button" onclick="EventController.openFinanceModal()" class="btn-gold px-4 py-2.5 rounded-xl text-xs flex items-center gap-2">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                    <span>Catat Transaksi Kas</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Ringkasan Kas -->
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
+                  <p class="text-xs text-emerald-300">Total Pemasukan (Registrasi Lunas + Kas)</p>
+                  <h5 id="finTotalIncome" class="text-xl font-bold text-emerald-400 mt-1">Rp 0</h5>
+                  <p id="finBoothIncomeSub" class="text-[11px] text-slate-400 mt-1">Dari Biaya Registrasi Lunas: Rp 0</p>
+                </div>
+                <div class="p-4 rounded-xl bg-red-500/10 border border-red-500/30">
+                  <p class="text-xs text-red-300">Total Pengeluaran Operasional</p>
+                  <h5 id="finTotalExpense" class="text-xl font-bold text-red-400 mt-1">Rp 0</h5>
+                  <p class="text-[11px] text-slate-400 mt-1">Akumulasi belanja & honor kegiatan</p>
+                </div>
+                <div class="p-4 rounded-xl bg-gold-500/10 border border-gold-500/35">
+                  <p class="text-xs text-gold-300">Saldo Akhir Kegiatan</p>
+                  <h5 id="finNetBalance" class="text-xl font-bold text-gold-400 mt-1">Rp 0</h5>
+                  <p class="text-[11px] text-slate-400 mt-1">Selisih bersih pemasukan & pengeluaran</p>
+                </div>
+              </div>
+
+              <!-- Filter Transaksi -->
+              <div class="flex flex-col sm:flex-row gap-3">
+                <div class="relative flex-1">
+                  <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                  <input id="searchFinance" type="text" placeholder="Cari uraian transaksi atau kategori..." oninput="UIRenderer.renderFinanceTable()" class="form-input-gold w-full pl-10 pr-4 py-2 rounded-xl text-sm">
+                </div>
+                <select id="filterFinanceType" onchange="UIRenderer.renderFinanceTable()" class="form-input-gold px-4 py-2 rounded-xl text-sm">
+                  <option value="ALL">Semua Jenis Transaksi</option>
+                  <option value="Pemasukan">Pemasukan</option>
+                  <option value="Pengeluaran">Pengeluaran</option>
+                </select>
+              </div>
+
+              <!-- Tabel Buku Kas -->
+              <div class="overflow-x-auto rounded-xl border border-gold-500/20">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-gold-500/25 bg-midnight-950/60 text-xs font-semibold text-gold-300 uppercase">
+                      <th class="py-3 px-4">Waktu / Tanggal</th>
+                      <th class="py-3 px-4">Uraian & Kategori</th>
+                      <th class="py-3 px-4">Jenis</th>
+                      <th class="py-3 px-4">Nominal</th>
+                      <th class="py-3 px-4 text-right">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="financeTableBody" class="divide-y divide-gold-500/15 text-sm">
+                    <!-- Diisi Dinamis -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUB-PANEL 3: BACKUP & RESTORE -->
+          <div id="subpanel-backup" class="settings-subpanel hidden glass-card rounded-2xl p-6 space-y-6">
+            <div class="border-b border-gold-500/20 pb-3">
+              <h4 class="font-serif text-base font-bold text-gold-300">Backup & Restore Database Lokal (JSON) & Export Excel</h4>
+              <p class="text-xs text-slate-400">Unduh laporan lengkap dalam format Excel (.xlsx), cadangkan database JSON, atau pulihkan data dari arsip.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <!-- Export Excel -->
+              <div class="p-4 rounded-xl bg-midnight-900/80 border border-gold-500/25 flex flex-col justify-between gap-4">
+                <div>
+                  <h5 class="text-sm font-bold text-gold-300">Export Laporan Excel</h5>
+                  <p class="text-xs text-slate-400 mt-1">Unduh file .xlsx berisi sheet UMKM, Pentas Seni, dan Buku Kas sekaligus.</p>
+                </div>
+                <button type="button" onclick="ExportService.exportExcel()" class="btn-gold w-full py-2.5 rounded-xl text-xs flex items-center justify-center gap-2">
+                  <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                  <span>Download Excel (.xlsx)</span>
+                </button>
+              </div>
+
+              <!-- Backup JSON -->
+              <div class="p-4 rounded-xl bg-midnight-900/80 border border-gold-500/25 flex flex-col justify-between gap-4">
+                <div>
+                  <h5 class="text-sm font-bold text-emerald-300">Backup Database JSON</h5>
+                  <p class="text-xs text-slate-400 mt-1">Simpan seluruh data aplikasi (termasuk pengaturan & foto) ke file JSON.</p>
+                </div>
+                <button type="button" onclick="StorageService.backupJson()" class="w-full py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-300 text-xs font-semibold flex items-center justify-center gap-2 transition">
+                  <i data-lucide="download" class="w-4 h-4"></i>
+                  <span>Unduh Backup JSON</span>
+                </button>
+              </div>
+
+              <!-- Restore JSON -->
+              <div class="p-4 rounded-xl bg-midnight-900/80 border border-gold-500/25 flex flex-col justify-between gap-4">
+                <div>
+                  <h5 class="text-sm font-bold text-sky-300">Restore Database JSON</h5>
+                  <p class="text-xs text-slate-400 mt-1">Pulihkan seluruh database dari file backup JSON yang pernah diunduh.</p>
+                </div>
+                <label class="w-full py-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-300 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition">
+                  <i data-lucide="upload" class="w-4 h-4"></i>
+                  <span>Pilih File JSON</span>
+                  <input type="file" accept=".json" onchange="StorageService.restoreJson(event)" class="hidden">
+                </label>
+              </div>
+
+              <!-- Reset Database -->
+              <div class="p-4 rounded-xl bg-midnight-900/80 border border-red-500/25 flex flex-col justify-between gap-4">
+                <div>
+                  <h5 class="text-sm font-bold text-red-300">Kosongkan Database</h5>
+                  <p class="text-xs text-slate-400 mt-1">Hapus seluruh data transaksi, UMKM, seni, dan galeri untuk memulai dari awal.</p>
+                </div>
+                <button type="button" onclick="StorageService.resetAllPrompt()" class="w-full py-2.5 rounded-xl bg-red-500/20 hover:bg-red-500/30 border border-red-400/40 text-red-300 text-xs font-semibold flex items-center justify-center gap-2 transition">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  <span>Reset Semua Data</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- FOOTER -->
+      <footer class="px-4 sm:px-8 py-5 border-t border-gold-500/15 text-center text-xs text-slate-400 no-print">
+        <p class="font-medium text-gold-300/90">LAWANG WENGI — Sistem Manajemen Terpadu Bazar UMKM & Pentas Seni Malam</p>
+        <p class="mt-1 text-slate-400">by@kebek</p>
+      </footer>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAVIGATION BAR (MOBILE) -->
+  <nav id="mobileBottomNav" class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-midnight-950/95 backdrop-blur-xl border-t border-gold-500/30 shadow-[0_-10px_28px_rgba(2,6,18,0.85)] px-2 py-2 flex items-center justify-around no-print">
+    <button onclick="EventController.switchTab('dashboard')" data-nav="dashboard" class="nav-btn flex flex-col items-center gap-1.5 px-2 py-1 rounded-xl text-[11px] font-semibold transition">
+      <span class="mobile-icon-3d w-10 h-10 rounded-xl flex items-center justify-center text-gold-300">
+        <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+      </span>
+      <span>Dashboard</span>
+    </button>
+    <button onclick="EventController.switchTab('umkm')" data-nav="umkm" class="nav-btn flex flex-col items-center gap-1.5 px-2 py-1 rounded-xl text-[11px] font-semibold transition">
+      <span class="mobile-icon-3d w-10 h-10 rounded-xl flex items-center justify-center text-gold-300">
+        <i data-lucide="store" class="w-5 h-5"></i>
+      </span>
+      <span>UMKM</span>
+    </button>
+    <button onclick="EventController.switchTab('seni')" data-nav="seni" class="nav-btn flex flex-col items-center gap-1.5 px-2 py-1 rounded-xl text-[11px] font-semibold transition">
+      <span class="mobile-icon-3d w-10 h-10 rounded-xl flex items-center justify-center text-gold-300">
+        <i data-lucide="music" class="w-5 h-5"></i>
+      </span>
+      <span>Seni</span>
+    </button>
+    <button onclick="EventController.switchTab('galeri')" data-nav="galeri" class="nav-btn flex flex-col items-center gap-1.5 px-2 py-1 rounded-xl text-[11px] font-semibold transition">
+      <span class="mobile-icon-3d w-10 h-10 rounded-xl flex items-center justify-center text-gold-300">
+        <i data-lucide="images" class="w-5 h-5"></i>
+      </span>
+      <span>Galeri</span>
+    </button>
+    <button onclick="EventController.switchTab('pengaturan')" data-nav="pengaturan" class="nav-btn flex flex-col items-center gap-1.5 px-2 py-1 rounded-xl text-[11px] font-semibold transition">
+      <span class="mobile-icon-3d w-10 h-10 rounded-xl flex items-center justify-center text-gold-300">
+        <i data-lucide="settings" class="w-5 h-5"></i>
+      </span>
+      <span>Pengaturan</span>
+    </button>
+  </nav>
+
+  <!-- ==========================================================================
+       AREA KHUSUS CETAK PDF
+       ========================================================================== -->
+  <div id="printArea" class="hidden p-8 bg-white text-black"></div>
+
+  <!-- ==========================================================================
+       MODAL REUSABLE
+       ========================================================================== -->
+
+  <!-- 1. MODAL PASSWORD ADMIN PENGATURAN -->
+  <div id="modalAdminAuth" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl max-w-sm w-full p-6 border border-gold-500/40 shadow-gold-lg">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-serif text-lg font-bold text-gold-400 flex items-center gap-2">
+          <i data-lucide="lock" class="w-5 h-5 text-gold-400"></i>
+          <span>Akses Khusus Admin</span>
+        </h3>
+        <button type="button" onclick="EventController.closeModal('modalAdminAuth')" class="text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-300 mb-4">Masukkan password admin untuk membuka menu Pengaturan dan mengaktifkan tombol tambah data UMKM & Pentas Seni.</p>
+      <form onsubmit="EventController.verifyAdminPassword(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-gold-300 mb-1.5">Password Admin</label>
+          <input id="inputAdminPassword" type="password" placeholder="Masukkan password..." required class="form-input-gold w-full px-3.5 py-2.5 rounded-xl text-sm">
+          <p id="errAdminPassword" class="text-xs text-red-400 mt-1 hidden">Password yang Anda masukkan salah.</p>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="EventController.closeModal('modalAdminAuth')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">Batal</button>
+          <button type="submit" class="btn-gold px-5 py-2 rounded-xl text-xs">Buka Pengaturan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. MODAL FORM TENANT UMKM -->
+  <div id="modalUmkm" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="glass-card rounded-2xl max-w-lg w-full p-6 border border-gold-500/40 my-8">
+      <div class="flex items-center justify-between pb-3 border-b border-gold-500/20 mb-4">
+        <h3 id="modalUmkmTitle" class="font-serif text-lg font-bold text-gold-400">Tambah Tenant UMKM Baru</h3>
+        <button type="button" onclick="EventController.closeModal('modalUmkm')" class="text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="formUmkm" onsubmit="EventController.saveUmkm(event)" novalidate class="space-y-4">
+        <input type="hidden" id="umkmId">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-gold-300 mb-1">Nomor Lapak / Booth *</label>
+            <input id="umkmBooth" type="number" min="1" placeholder="Contoh: 1" class="form-input-gold w-full px-3.5 py-2 rounded-xl text-sm">
+            <p id="errUmkmBooth" class="text-[11px] text-red-400 mt-1 hidden"></p>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gold-300 mb-1">Kategori Usaha *</label>
+            <select id="umkmCategory" class="form-input-gold w-full px-3.5 py-2 rounded-xl text-sm">
+              <option value="">-- Pilih Kategori Usaha --</option>
+              <option value="Makanan">Makanan</option>
+              <option value="Minuman">Minuman</option>
+              <option value="Pakaian">Pakaian</option>
+              <option value="Teknologi">Teknologi</option>
+              <option value="Jasa">Jasa</option>
+              <option value="Hiburan">Hiburan</option>
+            </select>
+            <p id="errUmkmCategory" class="text-[11px] text-red-400 mt-1 hidden"></p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-gold-300 mb-1">Nama Usaha / Brand *</label>
+            <input id="umkmName" type="text" placeholder="Contoh: Wedang Ronde Mbah Joyo" class="form-input-gold w-full px-3.5 py-2 rounded-xl text-sm">
+            <p id="errUmkmName" class="text-[11px] text-red-400 mt-1 hidden"></p>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gold-300 mb-1">Nama Pemilik *</label>
+            <input id="umkmOwner" type="text" placeholder="Nama lengkap penanggung jawab" class="form-input-gold w-full px-3.5 py-2 rounded-xl text-sm">
+            <p id="errUmkmOwner" class="text-[11px] text-red-400 mt-1 hidden"></p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-gold-300 mb-1">Nomor WhatsApp *</label>
+            <input id="umkmPhone" type="tel" placeholder="081234567890" class="form-input-gold w-full px-3.5 py-2 rounded-xl text-sm">
+            <p id="errUmkmPhone" class="text-[11px] text-red-400 mt-1 hidden"></p>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gold-300 mb-1">Produk Utama *</label>
+            <input id="umkmProduct" type="text" placeholder="Menu / produk andalan" class="form-input-gold w-full px-3.5 py-2 rounded-xl text-sm">
+            <p id="errUmkmProduct" class="text-[11px] text-red-400 mt-1 hidden"></p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-gold-300 mb-1">Biaya Registrasi (Rp) *</label>
+            <input id="umkmFee" type="number" min="0" placeholder="Masukkan nominal registrasi" class="form-input-gold w-full px-3.5 py-2 rounded-xl text-sm">
+            <p id="errUmkmFee" class="text-[11px] text-red-400 mt-1 hidden"></p>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gold-300 mb-1">Status Bayar *</label>
+            <select id="umkmStatus" class="form-input-gold w-full px-3.5 py-2 rounded-xl text-sm">
+              <option value="">-- Pilih Status Bayar --</option>
+              <option value="Lunas">Lunas</option>
+              <option value="DP">DP</option>
+              <option value="Belum Bayar">Belum Bayar</option>
+            </select>
+            <p id="errUmkmStatus" class="text-[11px] text-red-400 mt-1 hidden"></p>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2.5 pt-3 border-t border-gold-500/20">
+          <button type="button" onclick="EventController.closeModal('modalUmkm')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">Batal</button>
+          <button type="submit" class="btn-gold px-5 py-2 rounded-xl text-xs">Simpan Data UMKM</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. MODAL FORM PENTAS SENI -->
+  <div id="modalSeni" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="glass-card rounded-2xl max-w-lg w-full p-6 border border-gold-500/40 my-8">
+      <div class="flex items-center justify-between pb-3 border-b border-gold-500/20 mb-4">
+        <h3 id="modalSeniTitle" class="font-serif text-lg font-bold text-gold-400">Tambah Jadwal Pentas Seni</h3>
+        <button type="button" onclick="EventController.closeModal('modalSeni')" class="text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="formSeni" onsubmit="EventController.saveSeni(event)" novalidate class="space-y-4">
+        <input type="hidden" id="seniId">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-gold-300 mb-1">Nama Penampil / Grup *</label>
+            <input id="seniName" type="text" placeholder="Contoh: Sanggar Tari Sekar Jagad" class="form-input-gold w-full px-3.5 py-2 rounded-xl text-sm">
+            <p id="errSeniName" class="text-[11px] text-red-400 mt-1 hidden"></p>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gold-300 mb-1">Genre / Jenis Pertunjukan *</label>
+            <input id="seniGenre" type="text" placeholder="Contoh: Tari Tradisional / Akustik" class="form-input-gold w-full px-3.5 py-2 rounded-xl text-sm">
+            <p id="errSeniGenre" class="text-[11px] text-red-400 mt-1 hidden"></p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-gold-300 mb-1">Nama Koordinator *</label>
+            <input id="seniCoordinator" type="text" placeholder="Nama lengkap koordinator" class="form-input-gold w-full px-3.5 py-2 rounded-xl text-sm">
+            <p id="errSeniCoordinator" class="text-[11px] text-red-400 mt-1 hidden"></p>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gold-300 mb-1">Nomor WhatsApp Koordinator *</label>
+            <input id="seniPhone" type="tel" placeholder="081234567890" class="form-input-gold w-full px-3.5 py-2 rounded-xl text-sm">
+            <p id="errSeniPhone" class="text-[11px] text-red-400 mt-1 hidden"></p>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gold-300 mb-1">Kebutuhan Teknis (Mic, Audio, Instrumen)</label>
+          <input id="seniTech" type="text" placeholder="Contoh: 3 Mic Wireless, Flashdisk Audio, 2 Kursi" class="form-input-gold w-full px-3.5 py-2 rounded-xl text-sm">
+        </div>
+        <div class="flex justify-end gap-2.5 pt-3 border-t border-gold-500/20">
+          <button type="button" onclick="EventController.closeModal('modalSeni')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">Batal</button>
+          <button type="submit" class="btn-gold px-5 py-2 rounded-xl text-xs">Simpan Jadwal Seni</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. MODAL FORM KEUANGAN -->
+  <div id="modalFinance" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl max-w-md w-full p-6 border border-gold-500/40">
+      <div class="flex items-center justify-between pb-3 border-b border-gold-500/20 mb-4">
+        <h3 id="modalFinanceTitle" class="font-serif text-lg font-bold text-gold-400">Catat Transaksi Kas</h3>
+        <button type="button" onclick="EventController.closeModal('modalFinance')" class="text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="formFinance" onsubmit="EventController.saveFinance(event)" novalidate class="space-y-4">
+        <input type="hidden" id="finId">
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-gold-300 mb-1">Jenis Transaksi *</label>
+            <select id="finType" class="form-input-gold w-full px-3.5 py-2 rounded-xl text-sm">
+              <option value="Pemasukan">Pemasukan</option>
+              <option value="Pengeluaran">Pengeluaran</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gold-300 mb-1">Tanggal *</label>
+            <input id="finDate" type="date" class="form-input-gold w-full px-3.5 py-2 rounded-xl text-sm">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gold-300 mb-1">Kategori *</label>
+          <input id="finCategory" type="text" placeholder="Contoh: Sponsor, Sound System, Konsumsi" class="form-input-gold w-full px-3.5 py-2 rounded-xl text-sm">
+          <p id="errFinCategory" class="text-[11px] text-red-400 mt-1 hidden"></p>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gold-300 mb-1">Uraian Transaksi *</label>
+          <input id="finDesc" type="text" placeholder="Keterangan detail pemasukan/pengeluaran" class="form-input-gold w-full px-3.5 py-2 rounded-xl text-sm">
+          <p id="errFinDesc" class="text-[11px] text-red-400 mt-1 hidden"></p>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gold-300 mb-1">Nominal (Rp) *</label>
+          <input id="finAmount" type="number" min="1" placeholder="Contoh: 500000" class="form-input-gold w-full px-3.5 py-2 rounded-xl text-sm">
+          <p id="errFinAmount" class="text-[11px] text-red-400 mt-1 hidden"></p>
+        </div>
+        <div class="flex justify-end gap-2.5 pt-3 border-t border-gold-500/20">
+          <button type="button" onclick="EventController.closeModal('modalFinance')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">Batal</button>
+          <button type="submit" class="btn-gold px-5 py-2 rounded-xl text-xs">Simpan Transaksi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5. MODAL UNGGAH GALERI FOTO -->
+  <div id="modalGallery" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl max-w-md w-full p-6 border border-gold-500/40">
+      <div class="flex items-center justify-between pb-3 border-b border-gold-500/20 mb-4">
+        <h3 class="font-serif text-lg font-bold text-gold-400">Unggah Foto Kegiatan</h3>
+        <button type="button" onclick="EventController.closeModal('modalGallery')" class="text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="formGallery" onsubmit="EventController.saveGallery(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-gold-300 mb-1">Tanggal Pelaksanaan (Folder) *</label>
+          <input id="galEventDate" type="date" required class="form-input-gold w-full px-3.5 py-2 rounded-xl text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gold-300 mb-1">Judul / Keterangan Foto *</label>
+          <input id="galTitle" type="text" required placeholder="Contoh: Pembukaan Bazar Malam LAWANG WENGI" class="form-input-gold w-full px-3.5 py-2 rounded-xl text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gold-300 mb-1">Pilih File Gambar *</label>
+          <input id="galFile" type="file" accept="image/*" required class="form-input-gold w-full px-3 py-2 rounded-xl text-xs">
+        </div>
+        <div class="flex justify-end gap-2.5 pt-3 border-t border-gold-500/20">
+          <button type="button" onclick="EventController.closeModal('modalGallery')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">Batal</button>
+          <button type="submit" class="btn-gold px-5 py-2 rounded-xl text-xs">Simpan ke Galeri</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 6. MODAL LIGHTBOX PRATINJAU FOTO -->
+  <div id="modalLightbox" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
+    <div class="max-w-3xl w-full glass-card rounded-2xl overflow-hidden border border-gold-500/40">
+      <div class="flex items-center justify-between px-5 py-3 border-b border-gold-500/20">
+        <div>
+          <h4 id="lightboxTitle" class="font-serif text-sm font-bold text-gold-300">Dokumentasi Kegiatan</h4>
+          <p id="lightboxDate" class="text-xs text-slate-400">-</p>
+        </div>
+        <button type="button" onclick="EventController.closeModal('modalLightbox')" class="text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="bg-midnight-950 flex items-center justify-center max-h-[75vh] overflow-hidden">
+        <img id="lightboxImg" src="" alt="Preview Foto" class="max-h-[75vh] w-auto object-contain">
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. MODAL SMART QR E-PASS -->
+  <div id="modalEpass" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl max-w-sm w-full p-6 border-2 border-gold-500/60 text-center space-y-4">
+      <div class="flex justify-end">
+        <button type="button" onclick="EventController.closeModal('modalEpass')" class="text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="w-36 mx-auto">
+        <img id="epassLogoImg" src="Logo Gerbang Malam LAWANG WENGI_2.png" alt="Logo LAWANG WENGI" class="w-full h-auto object-contain">
+      </div>
+      <div>
+        <span id="epassBadgeType" class="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-gold-500/20 text-gold-300 border border-gold-500/40">E-PASS TENANT UMKM</span>
+        <h4 id="epassMainName" class="font-serif text-lg font-bold text-white mt-2">Nama Tenant</h4>
+        <p id="epassSubInfo" class="text-xs text-gold-300 mt-0.5">Lapak #01 • Makanan</p>
+      </div>
+      <div class="bg-white p-3 rounded-xl inline-block mx-auto shadow-gold">
+        <div id="epassQrCanvas"></div>
+      </div>
+      <p id="epassUniqueId" class="font-mono text-xs text-slate-300">LW-UMKM-000000</p>
+      <button type="button" onclick="window.print()" class="btn-gold w-full py-2.5 rounded-xl text-xs flex items-center justify-center gap-2">
+        <i data-lucide="printer" class="w-4 h-4"></i>
+        <span>Cetak Kartu E-Pass</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 8. MODAL KONFIRMASI KUSTOM -->
+  <div id="modalConfirm" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl max-w-sm w-full p-6 border border-gold-500/40 space-y-4">
+      <h4 id="confirmTitle" class="font-serif text-base font-bold text-gold-400">Konfirmasi Tindakan</h4>
+      <p id="confirmMessage" class="text-xs text-slate-300 leading-relaxed">Apakah Anda yakin ingin melanjutkan tindakan ini?</p>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button type="button" onclick="EventController.closeModal('modalConfirm')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">Batal</button>
+        <button type="button" id="confirmOkBtn" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-semibold">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       JAVASCRIPT ARSITEKTUR MODULAR ES6+
+       ========================================================================== -->
+  <script>
+    /**
+     * KONFIGURASI ENDPOINT GOOGLE APPS SCRIPT (GAS)
+     * Tempelkan URL Web App (/exec) hasil deploy Google Apps Script Anda di bawah ini.
+     */
+    const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzGZnR85Vj-DEX_Hs4cgBBblQtCJMF5bQMetGdyHNcnJZUuDK2uzMFt5S0bERuAf11F/exec';
+
+    /**
+     * 1. AppConfig: Konstanta aplikasi, pengaturan default, dan generator ID Asia/Jakarta
+     */
+    class AppConfig {
+      static STORAGE_KEY = 'LAWANG_WENGI_DB_V1';
+
+      static DEFAULT_SETTINGS = {
+        eventName: 'LAWANG WENGI',
+        eventDate: new Date().toISOString().split('T')[0],
+        eventLocation: 'Halaman Kantor Kecamatan Sumberlawang',
+        totalBooths: 50,
+        taglineLine1: 'Siji Panggonan - Akeh Gagasan',
+        taglineLine2: 'Mbangun Sumberlawang',
+        customLogo: '',
+        adminPassword: 'km29'
+      };
+
+      static formatRupiah(num) {
+        const val = Number(num) || 0;
+        return 'Rp ' + val.toLocaleString('id-ID');
+      }
+
+      static formatWhatsApp(phone) {
+        let cleaned = String(phone || '').replace(/\D/g, '');
+        if (cleaned.startsWith('0')) {
+          cleaned = '62' + cleaned.substring(1);
+        } else if (!cleaned.startsWith('62') && cleaned.length > 0) {
+          cleaned = '62' + cleaned;
+        }
+        return cleaned;
+      }
+
+      static generateId(prefix) {
+        const now = new Date();
+        const parts = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Jakarta',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false
+        }).formatToParts(now);
+
+        const map = {};
+        parts.forEach(p => { map[p.type] = p.value; });
+        const stamp = `${map.year}${map.month}${map.day}${map.hour}${map.minute}${map.second}`;
+        const rand = Math.floor(100 + Math.random() * 900);
+        return `${prefix}-${stamp}-${rand}`;
+      }
+    }
+
+    /**
+     * 2. StorageService: Manajemen LocalStorage, Backup/Restore JSON, dan Sinkronisasi GAS
+     */
+    class StorageService {
+      static getData() {
+        try {
+          const raw = localStorage.getItem(AppConfig.STORAGE_KEY);
+          if (!raw) {
+            const initial = {
+              settings: { ...AppConfig.DEFAULT_SETTINGS },
+              umkm: [],
+              seni: [],
+              finance: [],
+              gallery: []
+            };
+            this.saveData(initial, false);
+            return initial;
+          }
+          const parsed = JSON.parse(raw);
+          return {
+            settings: { ...AppConfig.DEFAULT_SETTINGS, ...(parsed.settings || {}) },
+            umkm: Array.isArray(parsed.umkm) ? parsed.umkm : [],
+            seni: Array.isArray(parsed.seni) ? parsed.seni : [],
+            finance: Array.isArray(parsed.finance) ? parsed.finance : [],
+            gallery: Array.isArray(parsed.gallery) ? parsed.gallery : []
+          };
+        } catch (err) {
+          console.error('Gagal membaca database lokal:', err);
+          return {
+            settings: { ...AppConfig.DEFAULT_SETTINGS },
+            umkm: [],
+            seni: [],
+            finance: [],
+            gallery: []
+          };
+        }
+      }
+
+      static saveData(data, syncCloud = true) {
+        try {
+          localStorage.setItem(AppConfig.STORAGE_KEY, JSON.stringify(data));
+          if (syncCloud) {
+            this.pushToGas(data);
+          }
+        } catch (err) {
+          UIRenderer.showToast('Penyimpanan penuh! Hapus beberapa foto galeri atau backup data.', 'error');
+        }
+      }
+
+      static isGasConfigured() {
+        return GAS_WEBAPP_URL && GAS_WEBAPP_URL.startsWith('https://script.google.com/');
+      }
+
+      static async pullFromGas() {
+        if (!this.isGasConfigured()) return;
+        try {
+          const res = await fetch(`${GAS_WEBAPP_URL}?action=getAll`);
+          const json = await res.json();
+          if (json && json.status === 'success' && json.data) {
+            const current = this.getData();
+            const merged = {
+              settings: { ...current.settings, ...(json.data.settings || {}) },
+              umkm: json.data.umkm || current.umkm,
+              seni: json.data.seni || current.seni,
+              finance: json.data.finance || current.finance,
+              gallery: current.gallery
+            };
+            this.saveData(merged, false);
+            UIRenderer.refreshAll();
+            UIRenderer.showToast('Data tersinkronisasi dari Google Spreadsheet.', 'success');
+          }
+        } catch (err) {
+          console.warn('Mode lokal aktif (sinkronisasi GAS dilewati):', err);
+        }
+      }
+
+      static async pushToGas(data) {
+        if (!this.isGasConfigured()) return;
+        try {
+          const payload = {
+            action: 'syncAll',
+            data: {
+              settings: data.settings,
+              umkm: data.umkm,
+              seni: data.seni,
+              finance: data.finance
+            }
+          };
+          await fetch(GAS_WEBAPP_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+        } catch (err) {
+          console.warn('Gagal mengirim pembaruan ke GAS:', err);
+        }
+      }
+
+      static backupJson() {
+        const data = this.getData();
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Backup_LAWANG_WENGI_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        UIRenderer.showToast('Backup database JSON berhasil diunduh.', 'success');
+      }
+
+      static restoreJson(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const imported = JSON.parse(e.target.result);
+            if (!imported || typeof imported !== 'object') throw new Error('Format JSON tidak valid');
+            const restored = {
+              settings: { ...AppConfig.DEFAULT_SETTINGS, ...(imported.settings || {}) },
+              umkm: Array.isArray(imported.umkm) ? imported.umkm : [],
+              seni: Array.isArray(imported.seni) ? imported.seni : [],
+              finance: Array.isArray(imported.finance) ? imported.finance : [],
+              gallery: Array.isArray(imported.gallery) ? imported.gallery : []
+            };
+            this.saveData(restored, true);
+            UIRenderer.refreshAll();
+            UIRenderer.showToast('Database berhasil dipulihkan dari file JSON.', 'success');
+          } catch (err) {
+            UIRenderer.showToast('Gagal memulihkan file JSON: format tidak sesuai.', 'error');
+          }
+          event.target.value = '';
+        };
+        reader.readAsText(file);
+      }
+
+      static resetAllPrompt() {
+        EventController.openConfirm(
+          'Kosongkan Seluruh Database?',
+          'Semua data tenant UMKM, jadwal pentas seni, transaksi kas, dan galeri foto akan dihapus permanen. Pastikan Anda sudah mengunduh backup.',
+          () => {
+            const currentSettings = this.getData().settings;
+            const fresh = {
+              settings: currentSettings,
+              umkm: [],
+              seni: [],
+              finance: [],
+              gallery: []
+            };
+            this.saveData(fresh, true);
+            UIRenderer.refreshAll();
+            UIRenderer.showToast('Seluruh data berhasil dikosongkan.', 'success');
+          }
+        );
+      }
+    }
+
+    /**
+     * 3. CalculationEngine: Perhitungan KPI, Keuangan, Okupansi, dan Deteksi Bentrok Rundown
+     */
+    class CalculationEngine {
+      static getSummary() {
+        const db = StorageService.getData();
+        const totalBooths = Math.max(1, Number(db.settings.totalBooths) || 50);
+        const occupiedBooths = db.umkm.length;
+        const occupancyPercent = Math.min(100, Math.round((occupiedBooths / totalBooths) * 100));
+
+        const lunasTenants = db.umkm.filter(t => t.status === 'Lunas');
+        const boothIncomeLunas = lunasTenants.reduce((acc, t) => acc + (Number(t.fee) || 0), 0);
+        const totalUmkmOmzet = db.umkm.reduce((acc, t) => acc + (Number(t.omzet) || 0), 0);
+
+        const manualIncome = db.finance
+          .filter(f => f.type === 'Pemasukan')
+          .reduce((acc, f) => acc + (Number(f.amount) || 0), 0);
+
+        const totalExpense = db.finance
+          .filter(f => f.type === 'Pengeluaran')
+          .reduce((acc, f) => acc + (Number(f.amount) || 0), 0);
+
+        const totalIncome = boothIncomeLunas + manualIncome;
+        const netBalance = totalIncome - totalExpense;
+        const totalSeniDuration = db.seni.reduce((acc, s) => acc + (Number(s.duration) || 0), 0);
+
+        return {
+          totalBooths,
+          occupiedBooths,
+          occupancyPercent,
+          lunasCount: lunasTenants.length,
+          boothIncomeLunas,
+          totalUmkmOmzet,
+          manualIncome,
+          totalIncome,
+          totalExpense,
+          netBalance,
+          seniCount: db.seni.length,
+          totalSeniDuration
+        };
+      }
+
+      static timeToMinutes(timeStr) {
+        if (!timeStr || !timeStr.includes(':')) return 0;
+        const [h, m] = timeStr.split(':').map(Number);
+        return (h * 60) + m;
+      }
+
+      static minutesToTime(totalMinutes) {
+        const normalized = ((totalMinutes % 1440) + 1440) % 1440;
+        const h = String(Math.floor(normalized / 60)).padStart(2, '0');
+        const m = String(normalized % 60).padStart(2, '0');
+        return `${h}:${m}`;
+      }
+
+      static calculateEndTime(startTime, durationMinutes) {
+        const startMin = this.timeToMinutes(startTime);
+        return this.minutesToTime(startMin + (Number(durationMinutes) || 0));
+      }
+
+      static checkScheduleOverlap(startTime, duration, excludeId = null) {
+        const db = StorageService.getData();
+        const newStart = this.timeToMinutes(startTime);
+        const newEnd = newStart + (Number(duration) || 0);
+
+        return db.seni.find(item => {
+          if (excludeId && item.id === excludeId) return false;
+          const existStart = this.timeToMinutes(item.startTime);
+          const existEnd = existStart + (Number(item.duration) || 0);
+          return newStart < existEnd && newEnd > existStart;
+        });
+      }
+    }
+
+    /**
+     * 4. UIRenderer: Rendering seluruh komponen antarmuka, grafik Chart.js, denah lapak, dan toast
+     */
+    class UIRenderer {
+      static chartCategoryInstance = null;
+      static chartFinanceInstance = null;
+
+      static showToast(message, type = 'success') {
+        const container = document.getElementById('toastContainer');
+        if (!container) return;
+
+        const toast = document.createElement('div');
+        const isError = type === 'error';
+        toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg border backdrop-blur-md transition-all duration-300 transform translate-x-0 ${
+          isError
+            ? 'bg-red-950/90 border-red-500/50 text-red-100'
+            : 'bg-midnight-900/95 border-gold-500/50 text-gold-100'
+        }`;
+
+        toast.innerHTML = `
+          <span class="w-2.5 h-2.5 rounded-full shrink-0 ${isError ? 'bg-red-400' : 'bg-gold-400'}"></span>
+          <p class="text-xs font-medium flex-1">${message}</p>
+        `;
+
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateX(20px)';
+          setTimeout(() => toast.remove(), 300);
+        }, 3200);
+      }
+
+      static applySettingsToUI() {
+        const db = StorageService.getData();
+        const s = db.settings;
+
+        const setVal = (id, val) => {
+          const el = document.getElementById(id);
+          if (el) el.value = val;
+        };
+        const setText = (id, val) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = val;
+        };
+
+        setVal('setEventName', s.eventName);
+        setVal('setEventDate', s.eventDate);
+        setVal('setEventLocation', s.eventLocation);
+        setVal('setTotalBooths', s.totalBooths);
+        setVal('setTaglineLine1', s.taglineLine1);
+        setVal('setTaglineLine2', s.taglineLine2);
+        setVal('setAdminPassword', s.adminPassword || 'km29');
+        setVal('galEventDate', s.eventDate);
+        setVal('finDate', s.eventDate);
+
+        setText('sidebarEventTitle', s.eventName);
+        setText('sidebarEventDate', s.eventDate);
+        setText('headerLocationBadge', s.eventLocation);
+        setText('sidebarLogoTaglineLine1', s.taglineLine1);
+        setText('sidebarLogoTaglineLine2', s.taglineLine2);
+
+        if (s.customLogo) {
+          ['sidebarLogoImg', 'mobileLogoImg', 'epassLogoImg'].forEach(imgId => {
+            const img = document.getElementById(imgId);
+            if (img) {
+              img.src = s.customLogo;
+              img.classList.remove('hidden');
+            }
+          });
+          const sSvg = document.getElementById('sidebarLogoSvg');
+          const mSvg = document.getElementById('mobileLogoSvg');
+          if (sSvg) sSvg.classList.add('hidden');
+          if (mSvg) mSvg.classList.add('hidden');
+        }
+      }
+
+      static updateAdminLockUI() {
+        const unlocked = EventController.isAdminUnlocked;
+        const btnUmkm = document.getElementById('btnAddTenantUmkm');
+        const btnSeni = document.getElementById('btnAddPenampilSeni');
+        const lockIcon = document.getElementById('settingsLockIconDesktop');
+
+        if (btnUmkm) {
+          btnUmkm.disabled = !unlocked;
+          btnUmkm.classList.toggle('opacity-45', !unlocked);
+          btnUmkm.classList.toggle('cursor-not-allowed', !unlocked);
+          btnUmkm.title = unlocked
+            ? 'Tambah data tenant UMKM baru'
+            : 'Masuk ke menu Pengaturan terlebih dahulu untuk mengaktifkan tombol ini';
+          btnUmkm.innerHTML = `<i data-lucide="${unlocked ? 'plus' : 'lock'}" class="w-4 h-4"></i><span>Tambah Tenant UMKM</span>`;
+        }
+
+        if (btnSeni) {
+          btnSeni.disabled = !unlocked;
+          btnSeni.classList.toggle('opacity-45', !unlocked);
+          btnSeni.classList.toggle('cursor-not-allowed', !unlocked);
+          btnSeni.title = unlocked
+            ? 'Tambah jadwal penampil pentas seni'
+            : 'Masuk ke menu Pengaturan terlebih dahulu untuk mengaktifkan tombol ini';
+          btnSeni.innerHTML = `<i data-lucide="${unlocked ? 'plus' : 'lock'}" class="w-4 h-4"></i><span>Tambah Penampil Seni</span>`;
+        }
+
+        if (lockIcon) {
+          lockIcon.setAttribute('data-lucide', unlocked ? 'unlock' : 'lock');
+        }
+
+        if (window.lucide) lucide.createIcons();
+      }
+
+      static renderDashboard() {
+        const sum = CalculationEngine.getSummary();
+        const db = StorageService.getData();
+
+        document.getElementById('kpiTenantCount').textContent = `${sum.occupiedBooths} / ${sum.totalBooths}`;
+        document.getElementById('kpiOccupancyBadge').textContent = `${sum.occupancyPercent}% Terisi`;
+        document.getElementById('kpiLunasCount').textContent = `${sum.lunasCount} Lunas`;
+        document.getElementById('kpiOccupancyBar').style.width = `${sum.occupancyPercent}%`;
+
+        document.getElementById('kpiSeniCount').textContent = `${sum.seniCount} Talenta`;
+        document.getElementById('kpiSeniDuration').textContent = `${sum.seniCount} Grup / Penampil Terdaftar`;
+
+        // Live Stage Monitor
+        const sortedSeni = [...db.seni];
+        const activePerf = sortedSeni.find(s => s.status === 'Sedang Tampil') || sortedSeni.find(s => s.status === 'Soundcheck');
+        const liveNowEl = document.getElementById('liveNowContainer');
+
+        if (activePerf) {
+          liveNowEl.innerHTML = `
+            <div class="flex items-center justify-between text-xs text-gold-300 mb-1">
+              <span class="font-semibold uppercase tracking-wider">${activePerf.status}</span>
+              <span class="text-slate-300">Koord: ${activePerf.coordinator || '-'}</span>
+            </div>
+            <h4 class="font-serif text-lg font-bold text-white">${activePerf.name}</h4>
+            <p class="text-xs text-slate-300 mt-0.5">${activePerf.genre} • Teknis: ${activePerf.tech || '-'}</p>
+          `;
+        } else {
+          liveNowEl.innerHTML = `
+            <p class="text-xs text-gold-300 font-semibold uppercase tracking-wider">Panggung Standby</p>
+            <h4 class="font-serif text-base font-bold text-white mt-1">Belum Ada Penampil Aktif</h4>
+            <p class="text-xs text-slate-400 mt-0.5">Ubah status penampil menjadi "Sedang Tampil" pada menu Pentas Seni.</p>
+          `;
+        }
+
+        const nextListEl = document.getElementById('liveNextList');
+        const upcoming = sortedSeni.filter(s => s.status === 'Menunggu' || s.status === 'Soundcheck').slice(0, 3);
+        if (upcoming.length === 0) {
+          nextListEl.innerHTML = `<p class="text-xs text-slate-500 italic">Tidak ada antrean jadwal berikutnya.</p>`;
+        } else {
+          nextListEl.innerHTML = upcoming.map(item => `
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-midnight-900/75 border border-gold-500/20 text-xs">
+              <div>
+                <p class="font-semibold text-white">${item.name}</p>
+                <p class="text-[11px] text-slate-400">${item.genre}${item.coordinator ? ' • Koord: ' + item.coordinator : ''}</p>
+              </div>
+              <span class="text-gold-300 font-semibold text-[11px]">${item.status}</span>
+            </div>
+          `).join('');
+        }
+
+        // Data Pelapak Minimalis di Dashboard
+        const pelapakListEl = document.getElementById('dashboardPelapakList');
+        if (pelapakListEl) {
+          const sortedUmkm = [...db.umkm].sort((a, b) => Number(a.booth) - Number(b.booth));
+          if (sortedUmkm.length === 0) {
+            pelapakListEl.innerHTML = `<p class="col-span-full text-xs text-slate-400 py-3 text-center">Belum ada pelapak terdaftar.</p>`;
+          } else {
+            pelapakListEl.innerHTML = sortedUmkm.map(item => `
+              <div class="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-midnight-900/75 border border-gold-500/20 hover:border-gold-400/40 transition">
+                <span class="font-mono text-xs font-bold text-gold-400 bg-gold-500/10 border border-gold-500/30 px-2 py-0.5 rounded-md shrink-0">#${String(item.booth).padStart(2, '0')}</span>
+                <div class="min-w-0 flex-1">
+                  <p class="text-xs font-semibold text-white truncate">${item.name}</p>
+                  <p class="text-[11px] text-slate-400 truncate">${item.owner}</p>
+                </div>
+              </div>
+            `).join('');
+          }
+        }
+
+        this.renderCharts(db, sum);
+      }
+
+      static renderCharts(db, sum) {
+        if (typeof Chart === 'undefined') return;
+
+        const categories = ['Makanan', 'Minuman', 'Pakaian', 'Teknologi', 'Jasa', 'Hiburan'];
+        const categoryColors = [
+          '#F59E0B', // Makanan - Amber Emas
+          '#06B6D4', // Minuman - Cyan Biru Segar
+          '#EC4899', // Pakaian - Pink Magenta
+          '#6366F1', // Teknologi - Indigo Biru Ungu
+          '#10B981', // Jasa - Emerald Hijau
+          '#A855F7'  // Hiburan - Ungu Cerah
+        ];
+        const counts = categories.map(cat => db.umkm.filter(u => u.category === cat).length);
+
+        const ctxCat = document.getElementById('chartUmkmCategory');
+        if (ctxCat) {
+          if (this.chartCategoryInstance) this.chartCategoryInstance.destroy();
+          this.chartCategoryInstance = new Chart(ctxCat, {
+            type: 'doughnut',
+            data: {
+              labels: categories,
+              datasets: [{
+                data: counts.some(c => c > 0) ? counts : [1, 0, 0, 0, 0, 0],
+                backgroundColor: counts.some(c => c > 0)
+                  ? categoryColors
+                  : ['#1E293B'],
+                borderColor: '#071326',
+                borderWidth: 2
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: {
+                  position: 'bottom',
+                  labels: { color: '#CBD5E1', font: { size: 11 }, usePointStyle: true, padding: 12 }
+                }
+              }
+            }
+          });
+        }
+      }
+
+      static renderBoothGrid() {
+        const db = StorageService.getData();
+        const totalBooths = Math.max(1, Number(db.settings.totalBooths) || 50);
+        const container = document.getElementById('boothGridContainer');
+        if (!container) return;
+
+        let html = '';
+        for (let i = 1; i <= totalBooths; i++) {
+          const tenant = db.umkm.find(u => Number(u.booth) === i);
+          let colorClass = 'bg-black/90 border-slate-700 border-b-slate-900 text-slate-300 hover:border-gold-400';
+          let badgeClass = 'bg-slate-800 text-slate-400 border-slate-600';
+          let statusLabel = 'Kosong';
+          let shopName = 'Tersedia';
+          let sellerName = 'Klik untuk isi';
+          let titleText = `Lapak #${i} — Kosong`;
+
+          if (tenant) {
+            if (tenant.status === 'Lunas') {
+              colorClass = 'bg-gradient-to-br from-emerald-600 to-emerald-800 border-emerald-300 border-b-emerald-950 text-white';
+              badgeClass = 'bg-emerald-950/60 text-emerald-200 border-emerald-300/40';
+            } else if (tenant.status === 'DP') {
+              colorClass = 'bg-gradient-to-br from-yellow-400 to-yellow-600 border-yellow-200 border-b-yellow-800 text-midnight-950';
+              badgeClass = 'bg-midnight-950/20 text-midnight-950 border-midnight-950/30';
+            } else {
+              colorClass = 'bg-gradient-to-br from-red-600 to-red-800 border-red-300 border-b-red-950 text-white';
+              badgeClass = 'bg-red-950/60 text-red-100 border-red-300/40';
+            }
+            statusLabel = tenant.status;
+            shopName = tenant.name;
+            sellerName = tenant.owner;
+            titleText = `Lapak #${i}: ${tenant.name} — Penjual: ${tenant.owner} (${tenant.status})`;
+          }
+
+          html += `
+            <button type="button" onclick="EventController.handleBoothClick(${i})" title="${titleText}"
+              class="booth-tile-3d p-3 rounded-xl border text-left flex flex-col justify-between min-h-[82px] ${colorClass}">
+              <div class="flex items-center justify-between w-full gap-1 mb-1">
+                <span class="font-mono text-xs font-extrabold tracking-tight">#${String(i).padStart(2, '0')}</span>
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${badgeClass}">${statusLabel}</span>
+              </div>
+              <div class="w-full overflow-hidden">
+                <p class="text-xs font-bold truncate leading-snug">${shopName}</p>
+                <p class="text-[11px] opacity-85 truncate mt-0.5">${sellerName}</p>
+              </div>
+            </button>
+          `;
+        }
+        container.innerHTML = html;
+      }
+
+      static renderUmkmTable() {
+        const db = StorageService.getData();
+        const search = (document.getElementById('searchUmkm')?.value || '').toLowerCase();
+        const cat = document.getElementById('filterUmkmCategory')?.value || 'ALL';
+        const status = document.getElementById('filterUmkmStatus')?.value || 'ALL';
+
+        const filtered = db.umkm
+          .filter(item => {
+            const matchSearch =
+              item.name.toLowerCase().includes(search) ||
+              item.owner.toLowerCase().includes(search) ||
+              item.product.toLowerCase().includes(search) ||
+              String(item.booth).includes(search);
+            const matchCat = cat === 'ALL' || item.category === cat;
+            const matchStatus = status === 'ALL' || item.status === status;
+            return matchSearch && matchCat && matchStatus;
+          })
+          .sort((a, b) => Number(a.booth) - Number(b.booth));
+
+        const tbody = document.getElementById('umkmTableBody');
+        if (!tbody) return;
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="6" class="py-10 text-center text-slate-400 text-xs">
+                Belum ada data tenant UMKM yang sesuai filter.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(item => {
+          const waNum = AppConfig.formatWhatsApp(item.phone);
+          let badgeClass = 'bg-red-500/20 text-red-300 border-red-500/40';
+          if (item.status === 'Lunas') badgeClass = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+          else if (item.status === 'DP') badgeClass = 'bg-yellow-500/20 text-yellow-300 border-yellow-500/40';
+
+          const catBadgeMap = {
+            'Makanan': 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+            'Minuman': 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40',
+            'Pakaian': 'bg-pink-500/20 text-pink-300 border-pink-500/40',
+            'Teknologi': 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40',
+            'Jasa': 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
+            'Hiburan': 'bg-purple-500/20 text-purple-300 border-purple-500/40'
+          };
+          const catBadgeClass = catBadgeMap[item.category] || 'bg-slate-500/20 text-slate-300 border-slate-500/40';
+
+          return `
+            <tr class="hover:bg-midnight-800/40 transition">
+              <td class="py-3.5 px-4 font-mono font-bold text-gold-400">#${item.booth}</td>
+              <td class="py-3.5 px-4">
+                <p class="font-semibold text-white">${item.name}</p>
+                <p class="text-xs text-slate-400">${item.owner} • ${item.product}</p>
+              </td>
+              <td class="py-3.5 px-4">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${catBadgeClass}">${item.category}</span>
+              </td>
+              <td class="py-3.5 px-4 font-semibold text-gold-300 text-xs">${AppConfig.formatRupiah(item.fee)}</td>
+              <td class="py-3.5 px-4">
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold border ${badgeClass}">${item.status}</span>
+              </td>
+              <td class="py-3.5 px-4 text-right">
+                <div class="inline-flex items-center gap-2">
+                  <a href="https://wa.me/${waNum}" target="_blank" title="Hubungi WhatsApp" class="action-keycap-3d p-2 rounded-xl bg-gradient-to-b from-emerald-500/30 to-emerald-900/50 border border-emerald-400/40 text-emerald-300">
+                    <i data-lucide="message-circle" class="w-4 h-4"></i>
+                  </a>
+                  <button type="button" onclick="EventController.openEpassModal('UMKM', '${item.id}')" title="Kartu E-Pass QR" class="action-keycap-3d p-2 rounded-xl bg-gradient-to-b from-gold-500/30 to-gold-900/50 border border-gold-400/40 text-gold-300">
+                    <i data-lucide="qr-code" class="w-4 h-4"></i>
+                  </button>
+                  <button type="button" onclick="EventController.openUmkmModal('${item.id}')" title="Edit Data" class="action-keycap-3d p-2 rounded-xl bg-gradient-to-b from-sky-500/30 to-sky-900/50 border border-sky-400/40 text-sky-300">
+                    <i data-lucide="edit-3" class="w-4 h-4"></i>
+                  </button>
+                  <button type="button" onclick="EventController.deleteUmkm('${item.id}')" title="Hapus Data" class="action-keycap-3d p-2 rounded-xl bg-gradient-to-b from-red-500/30 to-red-900/50 border border-red-400/40 text-red-300">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        if (window.lucide) lucide.createIcons();
+      }
+
+      static renderSeniTable() {
+        const db = StorageService.getData();
+        const search = (document.getElementById('searchSeni')?.value || '').toLowerCase();
+
+        const filtered = db.seni
+          .filter(item => {
+            const matchSearch =
+              item.name.toLowerCase().includes(search) ||
+              item.genre.toLowerCase().includes(search) ||
+              (item.coordinator || '').toLowerCase().includes(search) ||
+              (item.tech || '').toLowerCase().includes(search);
+            return matchSearch;
+          });
+
+        const tbody = document.getElementById('seniTableBody');
+        if (!tbody) return;
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="5" class="py-10 text-center text-slate-400 text-xs">
+                Belum ada jadwal pentas seni terdaftar.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tbody.innerHTML = filtered.map((item, idx) => {
+          const waNum = AppConfig.formatWhatsApp(item.phone);
+
+          return `
+            <tr class="hover:bg-midnight-800/40 transition">
+              <td class="py-3.5 px-4 font-mono font-bold text-gold-400 text-xs">#${String(idx + 1).padStart(2, '0')}</td>
+              <td class="py-3.5 px-4">
+                <p class="font-semibold text-white">${item.name}</p>
+                <p class="text-xs text-slate-400">${item.genre}</p>
+              </td>
+              <td class="py-3.5 px-4">
+                <p class="font-medium text-slate-200 text-xs">${item.coordinator || '-'}</p>
+                <p class="text-[11px] text-slate-400 font-mono">${item.phone || '-'}</p>
+              </td>
+              <td class="py-3.5 px-4 text-xs text-slate-300">${item.tech || '-'}</td>
+              <td class="py-3.5 px-4 text-right">
+                <div class="inline-flex items-center gap-2">
+                  <a href="https://wa.me/${waNum}" target="_blank" title="WhatsApp Koordinator" class="action-keycap-3d p-2 rounded-xl bg-gradient-to-b from-emerald-500/30 to-emerald-900/50 border border-emerald-400/40 text-emerald-300">
+                    <i data-lucide="message-circle" class="w-4 h-4"></i>
+                  </a>
+                  <button type="button" onclick="EventController.openEpassModal('SENI', '${item.id}')" title="Kartu E-Pass QR" class="action-keycap-3d p-2 rounded-xl bg-gradient-to-b from-gold-500/30 to-gold-900/50 border border-gold-400/40 text-gold-300">
+                    <i data-lucide="qr-code" class="w-4 h-4"></i>
+                  </button>
+                  <button type="button" onclick="EventController.openSeniModal('${item.id}')" title="Edit Jadwal" class="action-keycap-3d p-2 rounded-xl bg-gradient-to-b from-sky-500/30 to-sky-900/50 border border-sky-400/40 text-sky-300">
+                    <i data-lucide="edit-3" class="w-4 h-4"></i>
+                  </button>
+                  <button type="button" onclick="EventController.deleteSeni('${item.id}')" title="Hapus Jadwal" class="action-keycap-3d p-2 rounded-xl bg-gradient-to-b from-red-500/30 to-red-900/50 border border-red-400/40 text-red-300">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        if (window.lucide) lucide.createIcons();
+      }
+
+      static renderFinanceTable() {
+        const db = StorageService.getData();
+        const sum = CalculationEngine.getSummary();
+        const search = (document.getElementById('searchFinance')?.value || '').toLowerCase();
+        const typeFilter = document.getElementById('filterFinanceType')?.value || 'ALL';
+
+        document.getElementById('finTotalIncome').textContent = AppConfig.formatRupiah(sum.totalIncome);
+        document.getElementById('finBoothIncomeSub').textContent = `Dari Biaya Registrasi Lunas: ${AppConfig.formatRupiah(sum.boothIncomeLunas)}`;
+        document.getElementById('finTotalExpense').textContent = AppConfig.formatRupiah(sum.totalExpense);
+        document.getElementById('finNetBalance').textContent = AppConfig.formatRupiah(sum.netBalance);
+
+        const autoBoothRows = db.umkm
+          .filter(u => u.status === 'Lunas' && Number(u.fee) > 0)
+          .map(u => ({
+            id: u.id,
+            date: db.settings.eventDate,
+            category: 'Biaya Registrasi UMKM',
+            desc: `Biaya Registrasi Lapak #${u.booth} — ${u.name}`,
+            type: 'Pemasukan',
+            amount: Number(u.fee),
+            isAuto: true
+          }));
+
+        const allRows = [...autoBoothRows, ...db.finance].filter(row => {
+          const matchSearch =
+            row.desc.toLowerCase().includes(search) ||
+            row.category.toLowerCase().includes(search);
+          const matchType = typeFilter === 'ALL' || row.type === typeFilter;
+          return matchSearch && matchType;
+        });
+
+        const tbody = document.getElementById('financeTableBody');
+        if (!tbody) return;
+
+        if (allRows.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="5" class="py-8 text-center text-slate-400 text-xs">
+                Belum ada catatan transaksi kas kegiatan.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tbody.innerHTML = allRows.map(row => `
+          <tr class="hover:bg-midnight-800/40 transition">
+            <td class="py-3 px-4 font-mono text-xs text-slate-300">${row.date}</td>
+            <td class="py-3 px-4">
+              <p class="font-semibold text-white">${row.desc}</p>
+              <p class="text-[11px] text-slate-400">${row.category}</p>
+            </td>
+            <td class="py-3 px-4">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
+                row.type === 'Pemasukan'
+                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                  : 'bg-red-500/20 text-red-300 border border-red-500/30'
+              }">${row.type}</span>
+            </td>
+            <td class="py-3 px-4 font-semibold text-xs ${row.type === 'Pemasukan' ? 'text-emerald-400' : 'text-red-400'}">
+              ${row.type === 'Pemasukan' ? '+' : '-'} ${AppConfig.formatRupiah(row.amount)}
+            </td>
+            <td class="py-3 px-4 text-right">
+              ${
+                row.isAuto
+                  ? `<span class="text-[11px] text-slate-500 italic">Otomatis UMKM</span>`
+                  : `<button type="button" onclick="EventController.deleteFinance('${row.id}')" class="action-keycap-3d p-2 rounded-xl bg-gradient-to-b from-red-500/30 to-red-900/50 border border-red-400/40 text-red-300"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>`
+              }
+            </td>
+          </tr>
+        `).join('');
+
+        if (window.lucide) lucide.createIcons();
+      }
+
+      static renderGalleryGrid() {
+        const db = StorageService.getData();
+        const container = document.getElementById('galleryGridContainer');
+        if (!container) return;
+
+        if (!db.gallery || db.gallery.length === 0) {
+          container.innerHTML = `
+            <div class="glass-card rounded-2xl p-10 text-center space-y-3">
+              <p class="font-serif text-base font-bold text-gold-300">Belum Ada Dokumentasi Foto</p>
+              <p class="text-xs text-slate-400">Klik tombol "Unggah Foto Kegiatan" untuk menambahkan dokumentasi berdasarkan tanggal pelaksanaan.</p>
+            </div>
+          `;
+          return;
+        }
+
+        const folders = {};
+        db.gallery.forEach(item => {
+          const folderKey = item.eventDate || 'Tanpa Tanggal';
+          if (!folders[folderKey]) folders[folderKey] = [];
+          folders[folderKey].push(item);
+        });
+
+        const sortedDates = Object.keys(folders).sort((a, b) => b.localeCompare(a));
+
+        container.innerHTML = sortedDates.map(dateKey => `
+          <div class="glass-card rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-gold-500/20 pb-2.5">
+              <h4 class="font-serif text-sm font-bold text-gold-300">Folder Pelaksanaan: ${dateKey}</h4>
+              <span class="text-xs text-slate-400">${folders[dateKey].length} Foto</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+              ${folders[dateKey].map(photo => `
+                <div class="group rounded-xl overflow-hidden bg-midnight-950 border border-gold-500/25 flex flex-col">
+                  <div onclick="EventController.openLightbox('${photo.id}')" class="aspect-video overflow-hidden cursor-pointer bg-black">
+                    <img src="${photo.imageData}" alt="${photo.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                  </div>
+                  <div class="p-3 flex items-center justify-between gap-2">
+                    <p class="text-xs font-medium text-slate-200 truncate">${photo.title}</p>
+                    <button type="button" onclick="EventController.deleteGallery('${photo.id}')" class="text-xs text-red-400 hover:text-red-300 shrink-0 font-semibold">Hapus</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      static refreshAll() {
+        this.applySettingsToUI();
+        this.updateAdminLockUI();
+        this.renderDashboard();
+        this.renderBoothGrid();
+        this.renderUmkmTable();
+        this.renderSeniTable();
+        this.renderFinanceTable();
+        this.renderGalleryGrid();
+      }
+    }
+
+    /**
+     * 5. ExportService: Export Laporan Excel Multi-Sheet (.xlsx) & Cetak PDF Berkop LAWANG WENGI
+     */
+    class ExportService {
+      static exportExcel() {
+        if (typeof XLSX === 'undefined') {
+          UIRenderer.showToast('Library Excel belum siap, periksa koneksi internet.', 'error');
+          return;
+        }
+        const db = StorageService.getData();
+        const wb = XLSX.utils.book_new();
+
+        const umkmSheetData = db.umkm.map(u => ({
+          'ID Tenant': u.id,
+          'No Lapak': u.booth,
+          'Nama Usaha': u.name,
+          'Pemilik': u.owner,
+          'Kategori': u.category,
+          'Produk': u.product,
+          'WhatsApp': u.phone,
+          'Biaya Registrasi (Rp)': Number(u.fee) || 0,
+          'Status Bayar': u.status
+        }));
+
+        const seniSheetData = db.seni.map((s, idx) => ({
+          'No': idx + 1,
+          'ID Penampil': s.id,
+          'Nama Penampil': s.name,
+          'Genre': s.genre,
+          'Nama Koordinator': s.coordinator || '-',
+          'WhatsApp': s.phone,
+          'Kebutuhan Teknis': s.tech || '-',
+          'Status': s.status
+        }));
+
+        const finSheetData = db.finance.map(f => ({
+          'ID Transaksi': f.id,
+          'Tanggal': f.date,
+          'Jenis': f.type,
+          'Kategori': f.category,
+          'Uraian': f.desc,
+          'Nominal (Rp)': Number(f.amount) || 0
+        }));
+
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(umkmSheetData.length ? umkmSheetData : [{ Info: 'Belum ada data UMKM' }]), 'Bazar UMKM');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(seniSheetData.length ? seniSheetData : [{ Info: 'Belum ada data Pentas Seni' }]), 'Pentas Seni');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(finSheetData.length ? finSheetData : [{ Info: 'Belum ada data Kas Manual' }]), 'Buku Kas');
+
+        XLSX.writeFile(wb, `Laporan_LAWANG_WENGI_${db.settings.eventDate}.xlsx`);
+        UIRenderer.showToast('Laporan Excel (.xlsx) berhasil diunduh.', 'success');
+      }
+
+      static printPdfReport() {
+        const db = StorageService.getData();
+        const sum = CalculationEngine.getSummary();
+        const printArea = document.getElementById('printArea');
+        if (!printArea) return;
+
+        printArea.innerHTML = `
+          <div style="border-bottom: 3px solid #B8860B; padding-bottom: 12px; margin-bottom: 20px; text-align: center;">
+            <h1 style="font-size: 22px; font-weight: bold; margin: 0;">${db.settings.eventName}</h1>
+            <p style="font-size: 13px; margin: 4px 0;">${db.settings.taglineLine1} — ${db.settings.taglineLine2}</p>
+            <p style="font-size: 12px; color: #475569;">Lokasi: ${db.settings.eventLocation} | Tanggal: ${db.settings.eventDate}</p>
+          </div>
+
+          <h3 style="font-size: 14px; font-weight: bold; margin-bottom: 8px;">1. Ringkasan Keuangan & Okupansi</h3>
+          <table style="margin-bottom: 20px;">
+            <tr>
+              <th>Okupansi Lapak</th>
+              <th>Pemasukan Biaya Registrasi Lunas</th>
+              <th>Total Pemasukan</th>
+              <th>Total Pengeluaran</th>
+              <th>Saldo Kas Bersih</th>
+            </tr>
+            <tr>
+              <td>${sum.occupiedBooths} / ${sum.totalBooths} (${sum.occupancyPercent}%)</td>
+              <td>${AppConfig.formatRupiah(sum.boothIncomeLunas)}</td>
+              <td>${AppConfig.formatRupiah(sum.totalIncome)}</td>
+              <td>${AppConfig.formatRupiah(sum.totalExpense)}</td>
+              <td><strong>${AppConfig.formatRupiah(sum.netBalance)}</strong></td>
+            </tr>
+          </table>
+
+          <h3 style="font-size: 14px; font-weight: bold; margin-bottom: 8px;">2. Daftar Tenant Bazar UMKM</h3>
+          <table style="margin-bottom: 20px;">
+            <thead>
+              <tr>
+                <th>Lapak</th>
+                <th>Nama Usaha</th>
+                <th>Pemilik</th>
+                <th>Kategori</th>
+                <th>Biaya Registrasi</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${db.umkm.map(u => `
+                <tr>
+                  <td>#${u.booth}</td>
+                  <td>${u.name}</td>
+                  <td>${u.owner}</td>
+                  <td>${u.category}</td>
+                  <td>${AppConfig.formatRupiah(u.fee)}</td>
+                  <td>${u.status}</td>
+                </tr>
+              `).join('') || '<tr><td colspan="6">Tidak ada data UMKM</td></tr>'}
+            </tbody>
+          </table>
+
+          <h3 style="font-size: 14px; font-weight: bold; margin-bottom: 8px;">3. Rincian Transaksi Kas Operasional</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Kategori</th>
+                <th>Uraian</th>
+                <th>Jenis</th>
+                <th>Nominal</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${db.finance.map(f => `
+                <tr>
+                  <td>${f.date}</td>
+                  <td>${f.category}</td>
+                  <td>${f.desc}</td>
+                  <td>${f.type}</td>
+                  <td>${AppConfig.formatRupiah(f.amount)}</td>
+                </tr>
+              `).join('') || '<tr><td colspan="5">Tidak ada transaksi manual</td></tr>'}
+            </tbody>
+          </table>
+        `;
+
+        window.print();
+      }
+    }
+
+    /**
+     * 6. EventController: Navigasi SPA, Autentikasi Admin, Sub-Menu Accordion, dan CRUD Handler
+     */
+    class EventController {
+      static isAdminUnlocked = false;
+      static pendingSettingsSubMenu = null;
+      static activeSubMenu = null;
+      static isLightMode = false;
+      static isMobileView = false;
+
+      static toggleTheme() {
+        this.isLightMode = !this.isLightMode;
+        const htmlEl = document.documentElement;
+        const btnEl = document.getElementById('btnToggleTheme');
+        const iconEl = document.getElementById('themeIcon');
+
+        if (this.isLightMode) {
+          htmlEl.classList.remove('dark');
+          if (iconEl) iconEl.setAttribute('data-lucide', 'moon');
+          if (btnEl) {
+            btnEl.title = 'Mode Gelap';
+            btnEl.classList.add('header-keycap-active');
+          }
+          UIRenderer.showToast('Beralih ke Mode Terang.', 'success');
+        } else {
+          htmlEl.classList.add('dark');
+          if (iconEl) iconEl.setAttribute('data-lucide', 'sun');
+          if (btnEl) {
+            btnEl.title = 'Mode Terang';
+            btnEl.classList.remove('header-keycap-active');
+          }
+          UIRenderer.showToast('Beralih ke Mode Gelap.', 'success');
+        }
+        localStorage.setItem('LAWANG_WENGI_THEME', this.isLightMode ? 'light' : 'dark');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      static toggleViewportMode() {
+        this.isMobileView = !this.isMobileView;
+        const bodyEl = document.body;
+        const btnEl = document.getElementById('btnToggleViewport');
+        const iconEl = document.getElementById('viewportIcon');
+
+        if (this.isMobileView) {
+          bodyEl.classList.add('force-mobile-view');
+          if (iconEl) iconEl.setAttribute('data-lucide', 'monitor');
+          if (btnEl) {
+            btnEl.title = 'Mode Komputer';
+            btnEl.classList.add('header-keycap-active');
+          }
+          UIRenderer.showToast('Tampilan beralih ke Mode HP (Mobile).', 'success');
+        } else {
+          bodyEl.classList.remove('force-mobile-view');
+          if (iconEl) iconEl.setAttribute('data-lucide', 'smartphone');
+          if (btnEl) {
+            btnEl.title = 'Mode HP';
+            btnEl.classList.remove('header-keycap-active');
+          }
+          UIRenderer.showToast('Tampilan beralih ke Mode Komputer (Desktop).', 'success');
+        }
+        localStorage.setItem('LAWANG_WENGI_VIEWPORT', this.isMobileView ? 'mobile' : 'desktop');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      static initDisplayPreferences() {
+        const savedTheme = localStorage.getItem('LAWANG_WENGI_THEME');
+        if (savedTheme === 'light') {
+          this.isLightMode = false;
+          this.toggleTheme();
+        }
+        const savedViewport = localStorage.getItem('LAWANG_WENGI_VIEWPORT');
+        if (savedViewport === 'mobile') {
+          this.isMobileView = false;
+          this.toggleViewportMode();
+        }
+      }
+
+      static switchTab(tabName) {
+        if (tabName === 'pengaturan' && !this.isAdminUnlocked) {
+          this.pendingSettingsSubMenu = null;
+          this.openAdminAuthModal();
+          return;
+        }
+
+        if (tabName !== 'pengaturan') {
+          this.closeAllSubMenus();
+        }
+
+        document.querySelectorAll('.tab-pane').forEach(el => el.classList.add('hidden'));
+        const targetTab = document.getElementById(`tab-${tabName}`);
+        if (targetTab) targetTab.classList.remove('hidden');
+
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          const isMatch = btn.getAttribute('data-nav') === tabName;
+          const isMobileNav = btn.closest('#mobileBottomNav');
+          if (isMobileNav) {
+            btn.classList.toggle('mobile-tab-active', isMatch);
+            btn.classList.toggle('text-gold-300', isMatch);
+            btn.classList.toggle('font-bold', isMatch);
+            btn.classList.toggle('text-slate-400', !isMatch);
+          } else {
+            btn.classList.toggle('desktop-tab-active', isMatch);
+            btn.classList.toggle('bg-gold-500/15', isMatch);
+            btn.classList.toggle('text-gold-300', isMatch);
+            btn.classList.toggle('border', isMatch);
+            btn.classList.toggle('border-gold-500/35', isMatch);
+            btn.classList.toggle('text-slate-300', !isMatch);
+          }
+        });
+
+        const titles = {
+          dashboard: ['Dashboard Eksekutif', 'Ringkasan operasional bazar UMKM, jadwal panggung, dan arus kas kegiatan'],
+          umkm: ['Manajemen Bazar UMKM', 'Pemetaan lapak, pendataan pelaku usaha, dan status pembayaran sewa'],
+          seni: ['Pentas Seni & Rundown', 'Jadwal pertunjukan malam, status soundcheck, dan kebutuhan panggung'],
+          galeri: ['Galeri Foto', 'Dokumentasi kegiatan tersusun otomatis berdasarkan folder tanggal pelaksanaan'],
+          pengaturan: ['Pengaturan & Data', 'Konfigurasi profil kegiatan, buku kas operasional, dan cadangan data']
+        };
+
+        if (titles[tabName]) {
+          document.getElementById('pageHeaderTitle').textContent = titles[tabName][0];
+          document.getElementById('pageHeaderSubtitle').textContent = titles[tabName][1];
+        }
+
+        if (tabName === 'dashboard') UIRenderer.renderDashboard();
+      }
+
+      static openAdminAuthModal() {
+        const input = document.getElementById('inputAdminPassword');
+        const err = document.getElementById('errAdminPassword');
+        if (input) input.value = '';
+        if (err) err.classList.add('hidden');
+        this.openModal('modalAdminAuth');
+        setTimeout(() => input && input.focus(), 100);
+      }
+
+      static verifyAdminPassword(event) {
+        event.preventDefault();
+        const inputVal = document.getElementById('inputAdminPassword').value.trim();
+        const savedPass = StorageService.getData().settings.adminPassword || 'km29';
+
+        if (inputVal === savedPass) {
+          this.isAdminUnlocked = true;
+          this.closeModal('modalAdminAuth');
+          UIRenderer.updateAdminLockUI();
+          UIRenderer.showToast('Akses admin berhasil dibuka. Tombol tambah data kini aktif.', 'success');
+          this.switchTab('pengaturan');
+          if (this.pendingSettingsSubMenu) {
+            this.toggleSubMenu(this.pendingSettingsSubMenu, true);
+            this.pendingSettingsSubMenu = null;
+          }
+        } else {
+          document.getElementById('errAdminPassword').classList.remove('hidden');
+        }
+      }
+
+      static lockAdminSettings() {
+        this.isAdminUnlocked = false;
+        this.closeAllSubMenus();
+        UIRenderer.updateAdminLockUI();
+        UIRenderer.showToast('Akses pengaturan dikunci kembali.', 'success');
+        this.switchTab('dashboard');
+      }
+
+      static openSettingsSubMenu(subKey) {
+        if (!this.isAdminUnlocked) {
+          this.pendingSettingsSubMenu = subKey;
+          this.openAdminAuthModal();
+          return;
+        }
+        this.switchTab('pengaturan');
+        this.toggleSubMenu(subKey, true);
+      }
+
+      static toggleSubMenu(subKey, forceOpen = false) {
+        const targetPanel = document.getElementById(`subpanel-${subKey}`);
+        if (!targetPanel) return;
+
+        const isAlreadyOpen = !targetPanel.classList.contains('hidden');
+        this.closeAllSubMenus();
+
+        if (!isAlreadyOpen || forceOpen) {
+          targetPanel.classList.remove('hidden');
+          this.activeSubMenu = subKey;
+
+          const sideBtn = document.getElementById(`btnToggle${subKey.charAt(0).toUpperCase() + subKey.slice(1)}`);
+          if (sideBtn) {
+            sideBtn.classList.add('subnav-active', 'bg-gold-500/15', 'text-gold-300', 'font-semibold');
+            sideBtn.classList.remove('text-slate-400');
+          }
+          const mobBtn = document.getElementById(`mobileSubBtn-${subKey}`);
+          if (mobBtn) {
+            mobBtn.classList.add('border-gold-400', 'bg-midnight-800');
+          }
+        }
+      }
+
+      static closeAllSubMenus() {
+        document.querySelectorAll('.settings-subpanel').forEach(el => el.classList.add('hidden'));
+        document.querySelectorAll('.subnav-btn').forEach(btn => {
+          btn.classList.remove('subnav-active', 'bg-gold-500/15', 'text-gold-300', 'font-semibold');
+          btn.classList.add('text-slate-400');
+        });
+        ['profil', 'kas', 'backup'].forEach(k => {
+          const mobBtn = document.getElementById(`mobileSubBtn-${k}`);
+          if (mobBtn) mobBtn.classList.remove('border-gold-400', 'bg-midnight-800');
+        });
+        this.activeSubMenu = null;
+      }
+
+      static openModal(id) {
+        const el = document.getElementById(id);
+        if (el) {
+          el.classList.remove('hidden');
+          el.classList.add('flex');
+        }
+      }
+
+      static closeModal(id) {
+        const el = document.getElementById(id);
+        if (el) {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        }
+      }
+
+      static openConfirm(title, message, onConfirmCallback) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        const okBtn = document.getElementById('confirmOkBtn');
+        okBtn.onclick = () => {
+          this.closeModal('modalConfirm');
+          if (typeof onConfirmCallback === 'function') onConfirmCallback();
+        };
+        this.openModal('modalConfirm');
+      }
+
+      // PENGATURAN PROFIL & LOGO
+      static saveSettings(event) {
+        event.preventDefault();
+        const db = StorageService.getData();
+        db.settings.eventName = document.getElementById('setEventName').value.trim() || 'LAWANG WENGI';
+        db.settings.eventDate = document.getElementById('setEventDate').value;
+        db.settings.eventLocation = document.getElementById('setEventLocation').value.trim();
+        db.settings.totalBooths = Math.max(1, Number(document.getElementById('setTotalBooths').value) || 50);
+        db.settings.taglineLine1 = document.getElementById('setTaglineLine1').value.trim();
+        db.settings.taglineLine2 = document.getElementById('setTaglineLine2').value.trim();
+        db.settings.adminPassword = document.getElementById('setAdminPassword').value.trim() || 'km29';
+
+        StorageService.saveData(db, true);
+        UIRenderer.refreshAll();
+        UIRenderer.showToast('Pengaturan acara dan tampilan berhasil disimpan.', 'success');
+      }
+
+      static livePreviewTagline() {
+        const l1 = document.getElementById('setTaglineLine1').value;
+        const l2 = document.getElementById('setTaglineLine2').value;
+        document.getElementById('sidebarLogoTaglineLine1').textContent = l1;
+        document.getElementById('sidebarLogoTaglineLine2').textContent = l2;
+      }
+
+      static handleLogoUpload(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const db = StorageService.getData();
+          db.settings.customLogo = e.target.result;
+          StorageService.saveData(db, false);
+          UIRenderer.applySettingsToUI();
+          UIRenderer.showToast('Logo kustom berhasil diterapkan.', 'success');
+        };
+        reader.readAsDataURL(file);
+      }
+
+      static resetLogoDefault() {
+        const db = StorageService.getData();
+        db.settings.customLogo = '';
+        StorageService.saveData(db, false);
+        ['sidebarLogoImg', 'mobileLogoImg', 'epassLogoImg'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.src = 'Logo Gerbang Malam LAWANG WENGI_2.png';
+        });
+        UIRenderer.showToast('Logo dikembalikan ke bawaan LAWANG WENGI.', 'success');
+      }
+
+      // CRUD UMKM
+      static handleBoothClick(boothNumber) {
+        const db = StorageService.getData();
+        const existing = db.umkm.find(u => Number(u.booth) === boothNumber);
+        if (existing) {
+          if (!this.isAdminUnlocked) {
+            UIRenderer.showToast(`Lapak #${boothNumber}: ${existing.name} (${existing.status})`, 'success');
+            return;
+          }
+          this.openUmkmModal(existing.id);
+        } else {
+          if (!this.isAdminUnlocked) {
+            UIRenderer.showToast(`Lapak #${boothNumber} kosong. Masuk ke Pengaturan untuk mendaftarkan tenant.`, 'error');
+            return;
+          }
+          this.openUmkmModal(null, boothNumber);
+        }
+      }
+
+      static openUmkmModal(id = null, prefillBooth = '') {
+        if (!this.isAdminUnlocked) {
+          UIRenderer.showToast('Silakan masuk ke menu Pengaturan terlebih dahulu.', 'error');
+          return;
+        }
+        ['errUmkmBooth', 'errUmkmCategory', 'errUmkmName', 'errUmkmOwner', 'errUmkmPhone', 'errUmkmProduct', 'errUmkmFee', 'errUmkmStatus'].forEach(eid => {
+          document.getElementById(eid)?.classList.add('hidden');
+        });
+
+        const db = StorageService.getData();
+        if (id) {
+          const item = db.umkm.find(u => u.id === id);
+          if (!item) return;
+          document.getElementById('modalUmkmTitle').textContent = 'Edit Data Tenant UMKM';
+          document.getElementById('umkmId').value = item.id;
+          document.getElementById('umkmBooth').value = item.booth;
+          document.getElementById('umkmCategory').value = item.category;
+          document.getElementById('umkmName').value = item.name;
+          document.getElementById('umkmOwner').value = item.owner;
+          document.getElementById('umkmPhone').value = item.phone;
+          document.getElementById('umkmProduct').value = item.product;
+          document.getElementById('umkmFee').value = item.fee;
+          document.getElementById('umkmStatus').value = item.status;
+        } else {
+          document.getElementById('modalUmkmTitle').textContent = 'Tambah Tenant UMKM Baru';
+          document.getElementById('formUmkm').reset();
+          document.getElementById('umkmId').value = '';
+          document.getElementById('umkmBooth').value = prefillBooth;
+          document.getElementById('umkmCategory').value = '';
+          document.getElementById('umkmFee').value = '';
+          document.getElementById('umkmStatus').value = '';
+        }
+        this.openModal('modalUmkm');
+      }
+
+      static saveUmkm(event) {
+        event.preventDefault();
+        const db = StorageService.getData();
+        const id = document.getElementById('umkmId').value;
+        const booth = Number(document.getElementById('umkmBooth').value);
+        const category = document.getElementById('umkmCategory').value;
+        const name = document.getElementById('umkmName').value.trim();
+        const owner = document.getElementById('umkmOwner').value.trim();
+        const phone = document.getElementById('umkmPhone').value.trim();
+        const product = document.getElementById('umkmProduct').value.trim();
+        const feeRaw = document.getElementById('umkmFee').value;
+        const status = document.getElementById('umkmStatus').value;
+
+        let valid = true;
+        const showErr = (eid, msg) => {
+          const el = document.getElementById(eid);
+          if (el) { el.textContent = msg; el.classList.remove('hidden'); }
+          valid = false;
+        };
+
+        if (!booth || booth < 1 || booth > Number(db.settings.totalBooths)) {
+          showErr('errUmkmBooth', `Nomor lapak wajib diisi (1 - ${db.settings.totalBooths}).`);
+        } else if (db.umkm.some(u => Number(u.booth) === booth && u.id !== id)) {
+          showErr('errUmkmBooth', `Lapak #${booth} sudah ditempati tenant lain.`);
+        }
+
+        if (!category) showErr('errUmkmCategory', 'Silakan pilih kategori usaha.');
+        if (!name) showErr('errUmkmName', 'Nama usaha wajib diisi.');
+        if (!owner) showErr('errUmkmOwner', 'Nama pemilik wajib diisi.');
+        if (!phone || phone.replace(/\D/g, '').length < 10) showErr('errUmkmPhone', 'Nomor WhatsApp minimal 10 digit.');
+        if (!product) showErr('errUmkmProduct', 'Produk utama wajib diisi.');
+        if (feeRaw === '' || Number(feeRaw) < 0) showErr('errUmkmFee', 'Biaya registrasi wajib diisi (minimal 0).');
+        if (!status) showErr('errUmkmStatus', 'Silakan pilih status pembayaran.');
+
+        if (!valid) return;
+
+        const record = {
+          id: id || AppConfig.generateId('LW-UMKM'),
+          booth,
+          category,
+          name,
+          owner,
+          phone,
+          product,
+          fee: Number(feeRaw),
+          status,
+          omzet: id ? (db.umkm.find(u => u.id === id)?.omzet || 0) : 0
+        };
+
+        if (id) {
+          const idx = db.umkm.findIndex(u => u.id === id);
+          if (idx !== -1) db.umkm[idx] = record;
+        } else {
+          db.umkm.push(record);
+        }
+
+        StorageService.saveData(db, true);
+        this.closeModal('modalUmkm');
+        UIRenderer.refreshAll();
+        UIRenderer.showToast('Data tenant UMKM berhasil disimpan.', 'success');
+      }
+
+      static deleteUmkm(id) {
+        if (!this.isAdminUnlocked) {
+          UIRenderer.showToast('Masuk ke Pengaturan terlebih dahulu untuk menghapus data.', 'error');
+          return;
+        }
+        this.openConfirm('Hapus Tenant UMKM?', 'Data tenant dan alokasi nomor lapaknya akan dihapus.', () => {
+          const db = StorageService.getData();
+          db.umkm = db.umkm.filter(u => u.id !== id);
+          StorageService.saveData(db, true);
+          UIRenderer.refreshAll();
+          UIRenderer.showToast('Data tenant UMKM dihapus.', 'success');
+        });
+      }
+
+      // CRUD PENTAS SENI
+      static openSeniModal(id = null) {
+        if (!this.isAdminUnlocked) {
+          UIRenderer.showToast('Silakan masuk ke menu Pengaturan terlebih dahulu.', 'error');
+          return;
+        }
+        ['errSeniName', 'errSeniGenre', 'errSeniCoordinator', 'errSeniPhone'].forEach(eid => {
+          document.getElementById(eid)?.classList.add('hidden');
+        });
+
+        const db = StorageService.getData();
+        if (id) {
+          const item = db.seni.find(s => s.id === id);
+          if (!item) return;
+          document.getElementById('modalSeniTitle').textContent = 'Edit Jadwal Pentas Seni';
+          document.getElementById('seniId').value = item.id;
+          document.getElementById('seniName').value = item.name;
+          document.getElementById('seniGenre').value = item.genre;
+          document.getElementById('seniCoordinator').value = item.coordinator || '';
+          document.getElementById('seniPhone').value = item.phone;
+          document.getElementById('seniTech').value = item.tech || '';
+        } else {
+          document.getElementById('modalSeniTitle').textContent = 'Tambah Jadwal Pentas Seni';
+          document.getElementById('formSeni').reset();
+          document.getElementById('seniId').value = '';
+        }
+        this.openModal('modalSeni');
+      }
+
+      static saveSeni(event) {
+        event.preventDefault();
+        const db = StorageService.getData();
+        const id = document.getElementById('seniId').value;
+        const name = document.getElementById('seniName').value.trim();
+        const genre = document.getElementById('seniGenre').value.trim();
+        const coordinator = document.getElementById('seniCoordinator').value.trim();
+        const phone = document.getElementById('seniPhone').value.trim();
+        const tech = document.getElementById('seniTech').value.trim();
+
+        let valid = true;
+        const showErr = (eid, msg) => {
+          const el = document.getElementById(eid);
+          if (el) { el.textContent = msg; el.classList.remove('hidden'); }
+          valid = false;
+        };
+
+        if (!name) showErr('errSeniName', 'Nama penampil wajib diisi.');
+        if (!genre) showErr('errSeniGenre', 'Genre pertunjukan wajib diisi.');
+        if (!coordinator) showErr('errSeniCoordinator', 'Nama koordinator wajib diisi.');
+        if (!phone || phone.replace(/\D/g, '').length < 10) showErr('errSeniPhone', 'Nomor WhatsApp minimal 10 digit.');
+        if (!valid) return;
+
+        const existingItem = id ? db.seni.find(s => s.id === id) : null;
+        const record = {
+          id: id || AppConfig.generateId('LW-SENI'),
+          name,
+          genre,
+          coordinator,
+          startTime: existingItem?.startTime || '19:30',
+          duration: existingItem?.duration || 20,
+          phone,
+          status: existingItem?.status || 'Menunggu',
+          tech
+        };
+        if (id) {
+          const idx = db.seni.findIndex(s => s.id === id);
+          if (idx !== -1) db.seni[idx] = record;
+        } else {
+          db.seni.push(record);
+        }
+        StorageService.saveData(db, true);
+        this.closeModal('modalSeni');
+        UIRenderer.refreshAll();
+        UIRenderer.showToast('Jadwal pentas seni berhasil disimpan.', 'success');
+      }
+
+      static quickUpdateSeniStatus(id, newStatus) {
+        const db = StorageService.getData();
+        const item = db.seni.find(s => s.id === id);
+        if (!item) return;
+        item.status = newStatus;
+        StorageService.saveData(db, true);
+        UIRenderer.renderDashboard();
+        UIRenderer.showToast(`Status "${item.name}" diubah menjadi ${newStatus}.`, 'success');
+      }
+
+      static deleteSeni(id) {
+        if (!this.isAdminUnlocked) {
+          UIRenderer.showToast('Masuk ke Pengaturan terlebih dahulu untuk menghapus jadwal.', 'error');
+          return;
+        }
+        this.openConfirm('Hapus Jadwal Penampil?', 'Data penampil akan dihapus dari rundown panggung.', () => {
+          const db = StorageService.getData();
+          db.seni = db.seni.filter(s => s.id !== id);
+          StorageService.saveData(db, true);
+          UIRenderer.refreshAll();
+          UIRenderer.showToast('Jadwal pentas seni dihapus.', 'success');
+        });
+      }
+
+      // CRUD KEUANGAN
+      static openFinanceModal() {
+        ['errFinCategory', 'errFinDesc', 'errFinAmount'].forEach(eid => {
+          document.getElementById(eid)?.classList.add('hidden');
+        });
+        const db = StorageService.getData();
+        document.getElementById('formFinance').reset();
+        document.getElementById('finId').value = '';
+        document.getElementById('finDate').value = db.settings.eventDate;
+        this.openModal('modalFinance');
+      }
+
+      static saveFinance(event) {
+        event.preventDefault();
+        const db = StorageService.getData();
+        const type = document.getElementById('finType').value;
+        const date = document.getElementById('finDate').value || db.settings.eventDate;
+        const category = document.getElementById('finCategory').value.trim();
+        const desc = document.getElementById('finDesc').value.trim();
+        const amount = Number(document.getElementById('finAmount').value);
+
+        let valid = true;
+        const showErr = (eid, msg) => {
+          const el = document.getElementById(eid);
+          if (el) { el.textContent = msg; el.classList.remove('hidden'); }
+          valid = false;
+        };
+
+        if (!category) showErr('errFinCategory', 'Kategori transaksi wajib diisi.');
+        if (!desc) showErr('errFinDesc', 'Uraian transaksi wajib diisi.');
+        if (!amount || amount <= 0) showErr('errFinAmount', 'Nominal harus lebih dari 0.');
+        if (!valid) return;
+
+        db.finance.push({
+          id: AppConfig.generateId('LW-FIN'),
+          type,
+          date,
+          category,
+          desc,
+          amount
+        });
+
+        StorageService.saveData(db, true);
+        this.closeModal('modalFinance');
+        UIRenderer.refreshAll();
+        UIRenderer.showToast('Transaksi kas berhasil dicatat.', 'success');
+      }
+
+      static deleteFinance(id) {
+        this.openConfirm('Hapus Transaksi Kas?', 'Catatan transaksi ini akan dihapus dari buku kas.', () => {
+          const db = StorageService.getData();
+          db.finance = db.finance.filter(f => f.id !== id);
+          StorageService.saveData(db, true);
+          UIRenderer.refreshAll();
+          UIRenderer.showToast('Transaksi kas dihapus.', 'success');
+        });
+      }
+
+      // CRUD GALERI FOTO
+      static openGalleryModal() {
+        const db = StorageService.getData();
+        document.getElementById('formGallery').reset();
+        document.getElementById('galEventDate').value = db.settings.eventDate;
+        this.openModal('modalGallery');
+      }
+
+      static saveGallery(event) {
+        event.preventDefault();
+        const eventDate = document.getElementById('galEventDate').value;
+        const title = document.getElementById('galTitle').value.trim();
+        const fileInput = document.getElementById('galFile');
+        const file = fileInput.files[0];
+
+        if (!file || !title || !eventDate) return;
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const maxW = 900;
+            const scale = img.width > maxW ? maxW / img.width : 1;
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const compressedData = canvas.toDataURL('image/jpeg', 0.78);
+
+            const db = StorageService.getData();
+            db.gallery.push({
+              id: AppConfig.generateId('LW-IMG'),
+              eventDate,
+              title,
+              imageData: compressedData
+            });
+            StorageService.saveData(db, false);
+            this.closeModal('modalGallery');
+            UIRenderer.renderGalleryGrid();
+            UIRenderer.showToast('Foto berhasil ditambahkan ke folder galeri.', 'success');
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      static openLightbox(id) {
+        const db = StorageService.getData();
+        const item = db.gallery.find(g => g.id === id);
+        if (!item) return;
+        document.getElementById('lightboxTitle').textContent = item.title;
+        document.getElementById('lightboxDate').textContent = `Tanggal Pelaksanaan: ${item.eventDate}`;
+        document.getElementById('lightboxImg').src = item.imageData;
+        this.openModal('modalLightbox');
+      }
+
+      static deleteGallery(id) {
+        this.openConfirm('Hapus Foto Dokumentasi?', 'Foto ini akan dihapus dari galeri.', () => {
+          const db = StorageService.getData();
+          db.gallery = db.gallery.filter(g => g.id !== id);
+          StorageService.saveData(db, false);
+          UIRenderer.renderGalleryGrid();
+          UIRenderer.showToast('Foto dokumentasi dihapus.', 'success');
+        });
+      }
+
+      // E-PASS QR GENERATOR
+      static openEpassModal(type, id) {
+        const db = StorageService.getData();
+        const qrContainer = document.getElementById('epassQrCanvas');
+        qrContainer.innerHTML = '';
+
+        if (type === 'UMKM') {
+          const item = db.umkm.find(u => u.id === id);
+          if (!item) return;
+          document.getElementById('epassBadgeType').textContent = 'E-PASS TENANT UMKM';
+          document.getElementById('epassMainName').textContent = item.name;
+          document.getElementById('epassSubInfo').textContent = `Lapak #${item.booth} • ${item.category} (${item.status})`;
+          document.getElementById('epassUniqueId').textContent = item.id;
+          if (typeof QRCode !== 'undefined') {
+            new QRCode(qrContainer, { text: `${item.id}|LAPAK-${item.booth}|${item.name}`, width: 140, height: 140 });
+          }
+        } else {
+          const item = db.seni.find(s => s.id === id);
+          if (!item) return;
+          document.getElementById('epassBadgeType').textContent = 'E-PASS PENAMPIL SENI';
+          document.getElementById('epassMainName').textContent = item.name;
+          document.getElementById('epassSubInfo').textContent = `${item.genre}${item.coordinator ? ' • Koord: ' + item.coordinator : ''}`;
+          document.getElementById('epassUniqueId').textContent = item.id;
+          if (typeof QRCode !== 'undefined') {
+            new QRCode(qrContainer, { text: `${item.id}|${item.coordinator || ''}|${item.name}`, width: 140, height: 140 });
+          }
+        }
+        this.openModal('modalEpass');
+      }
+    }
+
+    // Jam Real-Time Zona Waktu Asia/Jakarta (WIB)
+    function updateWibClocks() {
+      const now = new Date();
+      const timeFull = new Intl.DateTimeFormat('id-ID', {
+        timeZone: 'Asia/Jakarta',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      }).format(now).replace(/\./g, ':');
+
+      const timeShort = timeFull.slice(0, 5) + ' WIB';
+      const sc = document.getElementById('sidebarClock');
+      const lsc = document.getElementById('liveStageClockBadge');
+      if (sc) sc.textContent = timeFull;
+      if (lsc) lsc.textContent = timeShort;
+    }
+
+    // Inisialisasi Aplikasi Saat Halaman Selesai Dimuat
+    window.onload = function () {
+      if (window.lucide) lucide.createIcons();
+      updateWibClocks();
+      setInterval(updateWibClocks, 1000);
+      EventController.initDisplayPreferences();
+      UIRenderer.refreshAll();
+      EventController.switchTab('dashboard');
+      StorageService.pullFromGas();
+    };
+  </script>
+</body>
+</html>
