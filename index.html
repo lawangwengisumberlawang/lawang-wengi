@@ -588,6 +588,238 @@
       touch-action: manipulation;
     }
 
+    /* ==========================================================================
+       SIMULASI & RESPONSIVITAS TAMPILAN MODE HP (MOBILE FRIENDLY)
+       ========================================================================== */
+    body.force-mobile-view {
+      width: 100%;
+      max-width: 420px;
+      height: min(780px, 95vh);
+      max-height: 95vh;
+      min-height: 0 !important;
+      margin: max(1.5vh, 10px) auto;
+      border-radius: 28px;
+      border: 2px solid rgba(212, 175, 55, 0.5);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 25px rgba(212, 175, 55, 0.18);
+      position: relative;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+    }
+    body.force-mobile-view > .relative.z-10 {
+      min-height: 100% !important;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+    body.force-mobile-view #sidebarNav {
+      display: none !important;
+    }
+    body.force-mobile-view #mainWrapper {
+      width: 100%;
+      max-width: 100%;
+      flex: 1 1 auto;
+      min-height: calc(100% - 70px) !important;
+      padding-left: 0 !important;
+      padding-bottom: 1.5rem !important;
+      overflow-x: hidden;
+    }
+    body.force-mobile-view main {
+      padding-left: 0.75rem !important;
+      padding-right: 0.75rem !important;
+      padding-top: 0.875rem !important;
+      max-width: 100% !important;
+      overflow-x: hidden;
+    }
+    body.force-mobile-view header {
+      padding-left: 0.75rem !important;
+      padding-right: 0.75rem !important;
+      padding-top: 0.625rem !important;
+      padding-bottom: 0.625rem !important;
+      gap: 0.5rem;
+    }
+    body.force-mobile-view #mobileLogoWrap {
+      display: flex !important;
+      width: 3.75rem !important;
+      flex-shrink: 0;
+    }
+    body.force-mobile-view #pageHeaderTitle {
+      font-size: 0.9rem !important;
+      line-height: 1.25 !important;
+      max-width: 165px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    body.force-mobile-view #pageHeaderSubtitle {
+      display: none !important;
+    }
+    body.force-mobile-view #headerLocationWrap {
+      display: none !important;
+    }
+    body.force-mobile-view #mobileBottomNav {
+      display: grid !important;
+      grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+      align-items: center;
+      position: sticky !important;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+      max-width: 100%;
+      margin-top: auto;
+      padding: 0.45rem 0.25rem !important;
+      z-index: 40;
+    }
+    body.force-mobile-view #mobileBottomNav .nav-btn {
+      width: 100%;
+      padding: 0.2rem 0.1rem !important;
+      gap: 0.25rem !important;
+      font-size: 10px !important;
+      line-height: 1.1;
+      justify-content: center;
+    }
+    body.force-mobile-view #mobileBottomNav .nav-btn span:last-child {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    body.force-mobile-view #mobileBottomNav .mobile-icon-3d {
+      width: 2.15rem !important;
+      height: 2.15rem !important;
+    }
+    body.force-mobile-view .grid {
+      grid-template-columns: minmax(0, 1fr) !important;
+      gap: 0.75rem !important;
+    }
+    body.force-mobile-view #boothGridContainer {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 0.5rem !important;
+    }
+    body.force-mobile-view .glass-card {
+      padding: 0.875rem !important;
+      max-width: 100%;
+      border-radius: 1rem !important;
+    }
+    body.force-mobile-view #tab-umkm > div:first-child > div:last-child,
+    body.force-mobile-view #tab-seni > div:first-child > button,
+    body.force-mobile-view #tab-galeri > div:first-child > button {
+      width: 100%;
+      flex-direction: column;
+    }
+    body.force-mobile-view #tab-umkm > div:first-child > div:last-child button {
+      width: 100%;
+      justify-content: center;
+    }
+    body.force-mobile-view table {
+      font-size: 12px !important;
+    }
+    body.force-mobile-view th,
+    body.force-mobile-view td {
+      padding: 0.6rem 0.65rem !important;
+      white-space: nowrap;
+    }
+    body.force-mobile-view #toastContainer {
+      position: fixed;
+      max-width: 340px;
+      left: 50%;
+      right: auto;
+      transform: translateX(-50%);
+    }
+    body.force-mobile-view [id^="modal"] {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      padding: 0.75rem;
+      z-index: 80 !important;
+      overflow-y: auto;
+    }
+    body.force-mobile-view [id^="modal"] > div {
+      width: 100% !important;
+      max-width: 365px !important;
+      max-height: 88vh;
+      overflow-y: auto;
+      margin: auto;
+      padding: 1rem !important;
+    }
+    body.force-mobile-view [id^="modal"] form .grid {
+      grid-template-columns: minmax(0, 1fr) !important;
+      gap: 0.75rem !important;
+    }
+    body.force-mobile-view [id^="modal"] input,
+    body.force-mobile-view [id^="modal"] select,
+    body.force-mobile-view [id^="modal"] button {
+      min-height: 40px;
+      touch-action: manipulation;
+    }
+
+    /* Perbaikan Responsivitas Layar Smartphone Asli (< 640px) */
+    @media (max-width: 639px) {
+      header {
+        padding-left: 0.75rem !important;
+        padding-right: 0.75rem !important;
+        padding-top: 0.625rem !important;
+        padding-bottom: 0.625rem !important;
+        gap: 0.5rem;
+      }
+      #mobileLogoWrap {
+        width: 3.75rem !important;
+      }
+      #pageHeaderTitle {
+        font-size: 0.92rem !important;
+        max-width: 46vw;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #btnToggleTheme,
+      #btnToggleViewport {
+        width: 2.25rem !important;
+        height: 2.25rem !important;
+      }
+      main {
+        padding-left: 0.75rem !important;
+        padding-right: 0.75rem !important;
+        padding-top: 0.875rem !important;
+      }
+      .glass-card {
+        padding: 0.875rem !important;
+      }
+      #mobileBottomNav {
+        display: grid !important;
+        grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+        padding: 0.45rem 0.25rem !important;
+      }
+      #mobileBottomNav .nav-btn {
+        width: 100%;
+        padding: 0.2rem 0.1rem !important;
+        gap: 0.25rem !important;
+        font-size: 10px !important;
+      }
+      #mobileBottomNav .nav-btn span:last-child {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      #mobileBottomNav .mobile-icon-3d {
+        width: 2.15rem !important;
+        height: 2.15rem !important;
+      }
+      #tab-umkm > div:first-child > div:last-child {
+        width: 100%;
+        flex-direction: column;
+      }
+      #tab-umkm > div:first-child > div:last-child button,
+      #tab-seni > div:first-child > button,
+      #tab-galeri > div:first-child > button {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+
     /* Transisi Tab SPA */
     .tab-pane {
       animation: fadeSlideIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -959,11 +1191,11 @@
             <div class="flex flex-wrap items-center gap-2.5 shrink-0">
               <button id="btnScanRetribusi" type="button" onclick="EventController.openQrScannerModal()" class="action-keycap-3d px-4 py-2.5 rounded-xl bg-gradient-to-b from-emerald-500/30 to-emerald-900/60 hover:from-emerald-500/40 hover:to-emerald-800/70 border border-emerald-400/50 text-emerald-200 text-sm font-semibold flex items-center justify-center gap-2">
                 <i data-lucide="scan-line" class="w-4 h-4 text-emerald-300"></i>
-                <span>Pembayaran Retribusi</span>
+                <span>Retribusi</span>
               </button>
               <button id="btnAddTenantUmkm" type="button" disabled title="Masuk ke menu Pengaturan terlebih dahulu untuk mengaktifkan tombol ini" onclick="EventController.openUmkmModal()" class="btn-gold px-4 py-2.5 rounded-xl text-sm flex items-center justify-center gap-2 shrink-0 opacity-45 cursor-not-allowed">
                 <i data-lucide="lock" class="w-4 h-4"></i>
-                <span>Tambah Tenant UMKM</span>
+                <span>Tambah UMKM</span>
               </button>
             </div>
           </div>
@@ -2114,18 +2346,29 @@
 
       static updateAdminLockUI() {
         const unlocked = EventController.isAdminUnlocked;
+        const btnRetribusi = document.getElementById('btnScanRetribusi');
         const btnUmkm = document.getElementById('btnAddTenantUmkm');
         const btnSeni = document.getElementById('btnAddPenampilSeni');
         const lockIcon = document.getElementById('settingsLockIconDesktop');
+
+        if (btnRetribusi) {
+          btnRetribusi.disabled = !unlocked;
+          btnRetribusi.classList.toggle('opacity-45', !unlocked);
+          btnRetribusi.classList.toggle('cursor-not-allowed', !unlocked);
+          btnRetribusi.title = unlocked
+            ? 'Scan QR E-Pass untuk pembayaran retribusi UMKM'
+            : 'Masuk ke menu Pengaturan terlebih dahulu untuk mengaktifkan tombol ini';
+          btnRetribusi.innerHTML = `<i data-lucide="${unlocked ? 'scan-line' : 'lock'}" class="w-4 h-4 text-emerald-300"></i><span>Pembayaran Retribusi</span>`;
+        }
 
         if (btnUmkm) {
           btnUmkm.disabled = !unlocked;
           btnUmkm.classList.toggle('opacity-45', !unlocked);
           btnUmkm.classList.toggle('cursor-not-allowed', !unlocked);
           btnUmkm.title = unlocked
-            ? 'Tambah data tenant UMKM baru'
+            ? 'Tambah data UMKM baru'
             : 'Masuk ke menu Pengaturan terlebih dahulu untuk mengaktifkan tombol ini';
-          btnUmkm.innerHTML = `<i data-lucide="${unlocked ? 'plus' : 'lock'}" class="w-4 h-4"></i><span>Tambah Tenant UMKM</span>`;
+          btnUmkm.innerHTML = `<i data-lucide="${unlocked ? 'plus' : 'lock'}" class="w-4 h-4"></i><span>Tambah UMKM</span>`;
         }
 
         if (btnSeni) {
@@ -2368,19 +2611,21 @@
 
           return `
             <tr class="hover:bg-midnight-800/40 transition">
-              <td class="py-3.5 px-4 font-mono font-bold text-gold-400">#${item.booth}</td>
-              <td class="py-3.5 px-4">
-                <p class="font-semibold text-white">${item.name}</p>
-                <p class="text-xs text-slate-400">${item.owner} • ${item.product}</p>
+              <td data-label="No. Lapak" class="py-3.5 px-4 font-mono font-bold text-gold-400">#${item.booth}</td>
+              <td data-label="Usaha & Pemilik" class="py-3.5 px-4">
+                <div>
+                  <p class="font-semibold text-white">${item.name}</p>
+                  <p class="text-xs text-slate-400">${item.owner} • ${item.product}</p>
+                </div>
               </td>
-              <td class="py-3.5 px-4">
+              <td data-label="Kategori" class="py-3.5 px-4">
                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${catBadgeClass}">${item.category}</span>
               </td>
-              <td class="py-3.5 px-4 font-semibold text-gold-300 text-xs">${AppConfig.formatRupiah(item.fee)}</td>
-              <td class="py-3.5 px-4">
+              <td data-label="Biaya Registrasi" class="py-3.5 px-4 font-semibold text-gold-300 text-xs">${AppConfig.formatRupiah(item.fee)}</td>
+              <td data-label="Status Bayar" class="py-3.5 px-4">
                 <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold border ${badgeClass}">${item.status}</span>
               </td>
-              <td class="py-3.5 px-4 text-right">
+              <td data-label="Aksi & E-Pass" class="py-3.5 px-4 text-right">
                 <div class="inline-flex items-center gap-2">
                   <a href="https://wa.me/${waNum}" target="_blank" title="Hubungi WhatsApp" class="action-keycap-3d p-2 rounded-xl bg-gradient-to-b from-emerald-500/30 to-emerald-900/50 border border-emerald-400/40 text-emerald-300">
                     <i data-lucide="message-circle" class="w-4 h-4"></i>
@@ -2439,18 +2684,22 @@
 
           return `
             <tr class="hover:bg-midnight-800/40 transition">
-              <td class="py-3.5 px-4 font-mono font-bold text-gold-400 text-xs">#${String(idx + 1).padStart(2, '0')}</td>
-              <td class="py-3.5 px-4 font-mono text-xs text-gold-300 whitespace-nowrap">${displayDate}</td>
-              <td class="py-3.5 px-4">
-                <p class="font-semibold text-white">${item.name}</p>
-                <p class="text-xs text-slate-400">${item.genre}</p>
+              <td data-label="Urutan" class="py-3.5 px-4 font-mono font-bold text-gold-400 text-xs">#${String(idx + 1).padStart(2, '0')}</td>
+              <td data-label="Tanggal Pentas" class="py-3.5 px-4 font-mono text-xs text-gold-300 whitespace-nowrap">${displayDate}</td>
+              <td data-label="Penampil & Genre" class="py-3.5 px-4">
+                <div>
+                  <p class="font-semibold text-white">${item.name}</p>
+                  <p class="text-xs text-slate-400">${item.genre}</p>
+                </div>
               </td>
-              <td class="py-3.5 px-4">
-                <p class="font-medium text-slate-200 text-xs">${item.coordinator || '-'}</p>
-                <p class="text-[11px] text-slate-400 font-mono">${item.phone || '-'}</p>
+              <td data-label="Koordinator" class="py-3.5 px-4">
+                <div>
+                  <p class="font-medium text-slate-200 text-xs">${item.coordinator || '-'}</p>
+                  <p class="text-[11px] text-slate-400 font-mono">${item.phone || '-'}</p>
+                </div>
               </td>
-              <td class="py-3.5 px-4 text-xs text-slate-300">${item.tech || '-'}</td>
-              <td class="py-3.5 px-4 text-right">
+              <td data-label="Kebutuhan Teknis" class="py-3.5 px-4 text-xs text-slate-300">${item.tech || '-'}</td>
+              <td data-label="Kontrol & Aksi" class="py-3.5 px-4 text-right">
                 <div class="inline-flex items-center gap-2">
                   <a href="https://wa.me/${waNum}" target="_blank" title="WhatsApp Koordinator" class="action-keycap-3d p-2 rounded-xl bg-gradient-to-b from-emerald-500/30 to-emerald-900/50 border border-emerald-400/40 text-emerald-300">
                     <i data-lucide="message-circle" class="w-4 h-4"></i>
@@ -2520,21 +2769,21 @@
 
         tbody.innerHTML = allRows.map(row => `
           <tr class="hover:bg-midnight-800/40 transition">
-            <td class="py-3 px-4 font-mono text-xs text-slate-300">${AppConfig.formatDateIndo(row.date)}</td>
-            <td class="py-3 px-4">
+            <td data-label="Tanggal" class="py-3 px-4 font-mono text-xs text-slate-300">${AppConfig.formatDateIndo(row.date)}</td>
+            <td data-label="Uraian" class="py-3 px-4">
               <p class="font-semibold text-white">${row.desc}</p>
             </td>
-            <td class="py-3 px-4">
+            <td data-label="Jenis" class="py-3 px-4">
               <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
                 row.type === 'Pemasukan'
                   ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
                   : 'bg-red-500/20 text-red-300 border border-red-500/30'
               }">${row.type}</span>
             </td>
-            <td class="py-3 px-4 font-semibold text-xs ${row.type === 'Pemasukan' ? 'text-emerald-400' : 'text-red-400'}">
+            <td data-label="Nominal" class="py-3 px-4 font-semibold text-xs ${row.type === 'Pemasukan' ? 'text-emerald-400' : 'text-red-400'}">
               ${row.type === 'Pemasukan' ? '+' : '-'} ${AppConfig.formatRupiah(row.amount)}
             </td>
-            <td class="py-3 px-4 text-right">
+            <td data-label="Aksi" class="py-3 px-4 text-right">
               ${
                 row.isAuto
                   ? `<span class="text-[11px] text-slate-500 italic">Otomatis UMKM</span>`
@@ -3298,6 +3547,10 @@
       static html5QrInstance = null;
 
       static openQrScannerModal() {
+        if (!this.isAdminUnlocked) {
+          UIRenderer.showToast('Silakan masuk ke menu Pengaturan terlebih dahulu.', 'error');
+          return;
+        }
         const errBox = document.getElementById('qrCameraErrorBox');
         const manualInp = document.getElementById('manualScanBoothInput');
         if (errBox) {
@@ -3398,6 +3651,22 @@
           day: '2-digit'
         }).format(new Date());
 
+        // Cek apakah lapak ini sudah membayar retribusi pada hari ini (tanggal WIB)
+        const alreadyPaidToday = db.finance.some(f =>
+          f.type === 'Pemasukan' &&
+          f.date === todayWib &&
+          (f.boothNumber === Number(tenant.booth) ||
+            String(f.desc || '').startsWith(`Retribusi - Lapak #${tenant.booth} (`))
+        );
+
+        if (alreadyPaidToday) {
+          UIRenderer.showToast(
+            `Lapak #${tenant.booth} (${tenant.name}) sudah melakukan pembayaran retribusi hari ini (${AppConfig.formatDateIndo(todayWib)}).`,
+            'error'
+          );
+          return;
+        }
+
         // Buka halaman Pengaturan -> Keuangan & Kas secara langsung
         this.isAdminUnlocked = true;
         UIRenderer.updateAdminLockUI();
@@ -3433,14 +3702,37 @@
         if (!amount || amount <= 0) showErr('errFinAmount', 'Nominal harus lebih dari 0.');
         if (!valid) return;
 
-        db.finance.push({
+        // Validasi tambahan: cegah duplikasi pembayaran retribusi untuk lapak & tanggal yang sama
+        const retribusiMatch = desc.match(/^Retribusi\s*-\s*Lapak\s*#(\d+)/i);
+        let boothNumber = null;
+        if (type === 'Pemasukan' && retribusiMatch) {
+          boothNumber = Number(retribusiMatch[1]);
+          const duplicateRetribusi = db.finance.some(f =>
+            f.type === 'Pemasukan' &&
+            f.date === date &&
+            (f.boothNumber === boothNumber ||
+              new RegExp(`^Retribusi\\s*-\\s*Lapak\\s*#${boothNumber}\\b`, 'i').test(String(f.desc || '')))
+          );
+          if (duplicateRetribusi) {
+            UIRenderer.showToast(
+              `Pembayaran retribusi Lapak #${boothNumber} untuk tanggal ${AppConfig.formatDateIndo(date)} sudah tercatat (maksimal 1x per hari).`,
+              'error'
+            );
+            return;
+          }
+        }
+
+        const newRecord = {
           id: AppConfig.generateId('LW-FIN'),
           type,
           date,
-          category: 'Operasional',
+          category: boothNumber ? 'Retribusi UMKM' : 'Operasional',
           desc,
           amount
-        });
+        };
+        if (boothNumber) newRecord.boothNumber = boothNumber;
+
+        db.finance.push(newRecord);
 
         StorageService.saveData(db, true);
         this.closeModal('modalFinance');
