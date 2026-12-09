@@ -71,6 +71,15 @@
       --gold-dark: #9A6E08;
     }
 
+    html {
+      font-size: 13.5px;
+    }
+    @media (min-width: 1024px) {
+      html {
+        font-size: 14px;
+      }
+    }
+
     body {
       background-color: var(--bg-primary);
       background-image: 
@@ -455,9 +464,9 @@
        ========================================================================== */
     body.force-mobile-view {
       width: 100%;
-      max-width: 390px;
-      height: min(693px, 94vh);
-      max-height: 94vh;
+      max-width: 430px;
+      height: min(764px, 95vh);
+      max-height: 95vh;
       min-height: 0 !important;
       aspect-ratio: 9 / 16;
       margin: max(1.5vh, 10px) auto;
@@ -1663,7 +1672,7 @@
      * KONFIGURASI ENDPOINT GOOGLE APPS SCRIPT (GAS)
      * Tempelkan URL Web App (/exec) hasil deploy Google Apps Script Anda di bawah ini.
      */
-    const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzGZnR85Vj-DEX_Hs4cgBBblQtCJMF5bQMetGdyHNcnJZUuDK2uzMFt5S0bERuAf11F/exec';
+    const GAS_WEBAPP_URL = 'PASTE_URL_WEBAPP_GOOGLE_APPS_SCRIPT_ANDA_DI_SINI';
 
     /**
      * 1. AppConfig: Konstanta aplikasi, pengaturan default, dan generator ID Asia/Jakarta
