@@ -1041,6 +1041,7 @@
                 <thead>
                   <tr class="border-b border-gold-500/25 bg-midnight-950/60 text-xs font-semibold text-gold-300 uppercase tracking-wider">
                     <th class="py-3.5 px-4">No</th>
+                    <th class="py-3.5 px-4">Tanggal Pentas</th>
                     <th class="py-3.5 px-4">Penampil & Genre</th>
                     <th class="py-3.5 px-4">Koordinator</th>
                     <th class="py-3.5 px-4">Kebutuhan Teknis</th>
@@ -1518,9 +1519,16 @@
             <p id="errSeniPhone" class="text-[11px] text-red-400 mt-1 hidden"></p>
           </div>
         </div>
-        <div>
-          <label class="block text-xs font-semibold text-gold-300 mb-1">Kebutuhan Teknis (Mic, Audio, Instrumen)</label>
-          <input id="seniTech" type="text" placeholder="Contoh: 3 Mic Wireless, Flashdisk Audio, 2 Kursi" class="form-input-gold w-full px-3.5 py-2 rounded-xl text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-gold-300 mb-1">Tanggal Pentas *</label>
+            <input id="seniDate" type="date" class="form-input-gold w-full px-3.5 py-2 rounded-xl text-sm">
+            <p id="errSeniDate" class="text-[11px] text-red-400 mt-1 hidden"></p>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gold-300 mb-1">Kebutuhan Teknis (Mic, Audio, Instrumen)</label>
+            <input id="seniTech" type="text" placeholder="Contoh: 3 Mic Wireless, Flashdisk Audio" class="form-input-gold w-full px-3.5 py-2 rounded-xl text-sm">
+          </div>
         </div>
         <div class="flex justify-end gap-2.5 pt-3 border-t border-gold-500/20">
           <button type="button" onclick="EventController.closeModal('modalSeni')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">Batal</button>
@@ -2103,19 +2111,27 @@
         }
 
         const nextListEl = document.getElementById('liveNextList');
-        const upcoming = sortedSeni.filter(s => s.status === 'Menunggu' || s.status === 'Soundcheck').slice(0, 3);
+        const upcoming = sortedSeni
+          .filter(s => s.status === 'Menunggu' || s.status === 'Soundcheck')
+          .sort((a, b) => (a.date || '').localeCompare(b.date || ''))
+          .slice(0, 3);
         if (upcoming.length === 0) {
           nextListEl.innerHTML = `<p class="text-xs text-slate-500 italic">Tidak ada antrean jadwal berikutnya.</p>`;
         } else {
-          nextListEl.innerHTML = upcoming.map(item => `
+          nextListEl.innerHTML = upcoming.map(item => {
+            const displayDate = item.date
+              ? new Date(item.date + 'T00:00:00').toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })
+              : (db.settings.eventDate || '-');
+            return `
             <div class="flex items-center justify-between p-2.5 rounded-xl bg-midnight-900/75 border border-gold-500/20 text-xs">
               <div>
                 <p class="font-semibold text-white">${item.name}</p>
                 <p class="text-[11px] text-slate-400">${item.genre}${item.coordinator ? ' • Koord: ' + item.coordinator : ''}</p>
               </div>
-              <span class="text-gold-300 font-semibold text-[11px]">${item.status}</span>
+              <span class="px-2 py-0.5 rounded-lg bg-gold-500/15 border border-gold-500/30 text-gold-300 font-mono font-semibold text-[11px] shrink-0">${displayDate}</span>
             </div>
-          `).join('');
+          `;
+          }).join('');
         }
 
         // Data Pelapak Minimalis di Dashboard
@@ -2329,10 +2345,12 @@
             const matchSearch =
               item.name.toLowerCase().includes(search) ||
               item.genre.toLowerCase().includes(search) ||
+              (item.date || '').toLowerCase().includes(search) ||
               (item.coordinator || '').toLowerCase().includes(search) ||
               (item.tech || '').toLowerCase().includes(search);
             return matchSearch;
-          });
+          })
+          .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
 
         const tbody = document.getElementById('seniTableBody');
         if (!tbody) return;
@@ -2340,7 +2358,7 @@
         if (filtered.length === 0) {
           tbody.innerHTML = `
             <tr>
-              <td colspan="5" class="py-10 text-center text-slate-400 text-xs">
+              <td colspan="6" class="py-10 text-center text-slate-400 text-xs">
                 Belum ada jadwal pentas seni terdaftar.
               </td>
             </tr>
@@ -2350,10 +2368,14 @@
 
         tbody.innerHTML = filtered.map((item, idx) => {
           const waNum = AppConfig.formatWhatsApp(item.phone);
+          const displayDate = item.date
+            ? new Date(item.date + 'T00:00:00').toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })
+            : '-';
 
           return `
             <tr class="hover:bg-midnight-800/40 transition">
               <td class="py-3.5 px-4 font-mono font-bold text-gold-400 text-xs">#${String(idx + 1).padStart(2, '0')}</td>
+              <td class="py-3.5 px-4 font-mono text-xs text-gold-300 whitespace-nowrap">${displayDate}</td>
               <td class="py-3.5 px-4">
                 <p class="font-semibold text-white">${item.name}</p>
                 <p class="text-xs text-slate-400">${item.genre}</p>
@@ -2547,6 +2569,7 @@
         const seniSheetData = db.seni.map((s, idx) => ({
           'No': idx + 1,
           'ID Penampil': s.id,
+          'Tanggal Pentas': s.date || '-',
           'Nama Penampil': s.name,
           'Genre': s.genre,
           'Nama Koordinator': s.coordinator || '-',
@@ -3079,7 +3102,7 @@
           UIRenderer.showToast('Silakan masuk ke menu Pengaturan terlebih dahulu.', 'error');
           return;
         }
-        ['errSeniName', 'errSeniGenre', 'errSeniCoordinator', 'errSeniPhone'].forEach(eid => {
+        ['errSeniName', 'errSeniGenre', 'errSeniCoordinator', 'errSeniPhone', 'errSeniDate'].forEach(eid => {
           document.getElementById(eid)?.classList.add('hidden');
         });
 
@@ -3093,11 +3116,13 @@
           document.getElementById('seniGenre').value = item.genre;
           document.getElementById('seniCoordinator').value = item.coordinator || '';
           document.getElementById('seniPhone').value = item.phone;
+          document.getElementById('seniDate').value = item.date || db.settings.eventDate;
           document.getElementById('seniTech').value = item.tech || '';
         } else {
           document.getElementById('modalSeniTitle').textContent = 'Tambah Jadwal Pentas Seni';
           document.getElementById('formSeni').reset();
           document.getElementById('seniId').value = '';
+          document.getElementById('seniDate').value = db.settings.eventDate;
         }
         this.openModal('modalSeni');
       }
@@ -3110,6 +3135,7 @@
         const genre = document.getElementById('seniGenre').value.trim();
         const coordinator = document.getElementById('seniCoordinator').value.trim();
         const phone = document.getElementById('seniPhone').value.trim();
+        const date = document.getElementById('seniDate').value;
         const tech = document.getElementById('seniTech').value.trim();
 
         let valid = true;
@@ -3123,11 +3149,13 @@
         if (!genre) showErr('errSeniGenre', 'Genre pertunjukan wajib diisi.');
         if (!coordinator) showErr('errSeniCoordinator', 'Nama koordinator wajib diisi.');
         if (!phone || phone.replace(/\D/g, '').length < 10) showErr('errSeniPhone', 'Nomor WhatsApp minimal 10 digit.');
+        if (!date) showErr('errSeniDate', 'Tanggal pentas wajib diisi.');
         if (!valid) return;
 
         const existingItem = id ? db.seni.find(s => s.id === id) : null;
         const record = {
           id: id || AppConfig.generateId('LW-SENI'),
+          date,
           name,
           genre,
           coordinator,
