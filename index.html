@@ -1174,8 +1174,8 @@
               <p class="text-xs text-slate-400 mt-0.5">Kelola pendaftaran pelaku UMKM, alokasi nomor booth, dan status pembayaran registrasi.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-              <button id="btnScanRetribusi" type="button" onclick="EventController.openQrScannerModal()" class="action-keycap-3d px-4 py-2.5 rounded-xl bg-gradient-to-b from-emerald-500/30 to-emerald-900/60 hover:from-emerald-500/40 hover:to-emerald-800/70 border border-emerald-400/50 text-emerald-200 text-sm font-semibold flex items-center justify-center gap-2">
-                <i data-lucide="scan-line" class="w-4 h-4 text-emerald-300"></i>
+              <button id="btnScanRetribusi" type="button" disabled title="Masuk ke menu Pengaturan terlebih dahulu untuk mengaktifkan tombol ini" onclick="EventController.openQrScannerModal()" class="action-keycap-3d px-4 py-2.5 rounded-xl bg-gradient-to-b from-emerald-500/30 to-emerald-900/60 hover:from-emerald-500/40 hover:to-emerald-800/70 border border-emerald-400/50 text-emerald-200 text-sm font-semibold flex items-center justify-center gap-2 opacity-45 cursor-not-allowed">
+                <i data-lucide="lock" class="w-4 h-4 text-emerald-300"></i>
                 <span>Retribusi</span>
               </button>
               <button id="btnAddTenantUmkm" type="button" disabled title="Masuk ke menu Pengaturan terlebih dahulu untuk mengaktifkan tombol ini" onclick="EventController.openUmkmModal()" class="btn-gold px-4 py-2.5 rounded-xl text-sm flex items-center justify-center gap-2 shrink-0 opacity-45 cursor-not-allowed">
@@ -2980,6 +2980,7 @@
     class EventController {
       static isAdminUnlocked = false;
       static pendingSettingsSubMenu = null;
+      static pendingActionCallback = null;
       static activeSubMenu = null;
       static isLightMode = false;
       static isMobileView = false;
@@ -3118,7 +3119,7 @@
           this.isAdminUnlocked = true;
           this.closeModal('modalAdminAuth');
           UIRenderer.updateAdminLockUI();
-          UIRenderer.showToast('Akses admin berhasil dibuka. Tombol tambah data kini aktif.', 'success');
+          UIRenderer.showToast('Akses Pengaturan & tombol tambah data berhasil dibuka.', 'success');
           this.switchTab('pengaturan');
           if (this.pendingSettingsSubMenu) {
             this.toggleSubMenu(this.pendingSettingsSubMenu, true);
@@ -3271,7 +3272,7 @@
           this.openUmkmModal(existing.id);
         } else {
           if (!this.isAdminUnlocked) {
-            UIRenderer.showToast(`Lapak #${boothNumber} kosong. Masuk ke Pengaturan untuk mendaftarkan tenant.`, 'error');
+            UIRenderer.showToast('Masuk ke menu Pengaturan terlebih dahulu untuk menambah peserta UMKM.', 'error');
             return;
           }
           this.openUmkmModal(null, boothNumber);
@@ -3280,7 +3281,7 @@
 
       static openUmkmModal(id = null, prefillBooth = '') {
         if (!this.isAdminUnlocked) {
-          UIRenderer.showToast('Silakan masuk ke menu Pengaturan terlebih dahulu.', 'error');
+          UIRenderer.showToast('Masuk ke menu Pengaturan terlebih dahulu untuk mengelola data UMKM.', 'error');
           return;
         }
         ['errUmkmBooth', 'errUmkmCategory', 'errUmkmName', 'errUmkmOwner', 'errUmkmPhone', 'errUmkmProduct', 'errUmkmFee', 'errUmkmStatus'].forEach(eid => {
@@ -3392,7 +3393,7 @@
       // CRUD PENTAS SENI
       static openSeniModal(id = null) {
         if (!this.isAdminUnlocked) {
-          UIRenderer.showToast('Silakan masuk ke menu Pengaturan terlebih dahulu.', 'error');
+          UIRenderer.showToast('Masuk ke menu Pengaturan terlebih dahulu untuk menambah penampil seni.', 'error');
           return;
         }
         ['errSeniName', 'errSeniGenre', 'errSeniCoordinator', 'errSeniPhone', 'errSeniDate'].forEach(eid => {
@@ -3528,7 +3529,7 @@
 
       static openQrScannerModal() {
         if (!this.isAdminUnlocked) {
-          UIRenderer.showToast('Silakan masuk ke menu Pengaturan terlebih dahulu.', 'error');
+          UIRenderer.showToast('Masuk ke menu Pengaturan terlebih dahulu untuk menggunakan pemindai retribusi.', 'error');
           return;
         }
         const errBox = document.getElementById('qrCameraErrorBox');
