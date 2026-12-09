@@ -1080,7 +1080,7 @@
         <!-- 1. TAB DASHBOARD UTAMA -->
         <section id="tab-dashboard" class="tab-pane space-y-6">
           <!-- KPI Cards Grid 3D -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="grid grid-cols-1 gap-5">
             <!-- KPI 1: Total Tenant & Okupansi -->
             <div class="glass-card glass-card-hover rounded-2xl p-5 relative overflow-hidden">
               <div class="flex items-start justify-between">
@@ -1098,20 +1098,6 @@
               </div>
               <div class="w-full bg-midnight-950 h-2 rounded-full mt-4 overflow-hidden shadow-inner border border-white/5">
                 <div id="kpiOccupancyBar" class="bg-gradient-to-r from-gold-600 via-gold-400 to-gold-300 h-full rounded-full transition-all duration-500 shadow-[0_0_10px_rgba(243,198,95,0.6)]" style="width: 0%"></div>
-              </div>
-            </div>
-
-            <!-- KPI 2: Total Penampil Seni -->
-            <div class="glass-card glass-card-hover rounded-2xl p-5">
-              <div class="flex items-start justify-between">
-                <div>
-                  <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Penampil Pentas Seni</p>
-                  <h3 id="kpiSeniCount" class="text-2xl sm:text-3xl font-bold text-white mt-1 drop-shadow">0 Talenta</h3>
-                  <p id="kpiSeniDuration" class="text-xs text-slate-300 mt-2">Terdaftar dalam rundown panggung</p>
-                </div>
-                <div class="p-3 rounded-xl bg-gradient-to-br from-purple-400/25 to-purple-700/10 border border-purple-400/40 text-purple-300 icon-box-3d">
-                  <i data-lucide="mic-2" class="w-6 h-6"></i>
-                </div>
               </div>
             </div>
           </div>
@@ -1133,7 +1119,7 @@
                   <span id="liveStageClockBadge" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-midnight-950/90 border border-gold-500/35 text-gold-300 shadow-inner">--:-- WIB</span>
                 </div>
 
-                <!-- Card Sedang Tampil -->
+                <!-- Card Penampilan Berikutnya (Urutan Teratas Pentas Seni) -->
                 <div id="liveNowContainer" class="p-4 rounded-xl bg-gradient-to-br from-midnight-800/95 via-midnight-900 to-midnight-950 border-t border-gold-400/45 border-b-2 border-black shadow-[0_10px_24px_rgba(0,0,0,0.65)] mb-4">
                   <!-- Diisi Dinamis oleh UIRenderer -->
                 </div>
@@ -2397,45 +2383,40 @@
         document.getElementById('kpiLunasCount').textContent = `${sum.lunasCount} Lunas`;
         document.getElementById('kpiOccupancyBar').style.width = `${sum.occupancyPercent}%`;
 
-        document.getElementById('kpiSeniCount').textContent = `${sum.seniCount} Talenta`;
-        document.getElementById('kpiSeniDuration').textContent = `${sum.seniCount} Grup / Penampil Terdaftar`;
-
-        // Live Stage Monitor
-        const sortedSeni = [...db.seni];
-        const activePerf = sortedSeni.find(s => s.status === 'Sedang Tampil') || sortedSeni.find(s => s.status === 'Soundcheck');
+        // Live Stage Monitor: Urutkan sesuai daftar Pentas Seni (berdasarkan tanggal pentas)
+        const sortedSeni = [...db.seni].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+        const topPerformer = sortedSeni[0];
         const liveNowEl = document.getElementById('liveNowContainer');
 
-        if (activePerf) {
+        if (topPerformer) {
+          const topDate = AppConfig.formatDateIndo(topPerformer.date || db.settings.eventDate);
           liveNowEl.innerHTML = `
             <div class="flex items-center justify-between text-xs text-gold-300 mb-1">
-              <span class="font-semibold uppercase tracking-wider">${activePerf.status}</span>
-              <span class="text-slate-300">Koord: ${activePerf.coordinator || '-'}</span>
+              <span class="font-semibold uppercase tracking-wider">Penampilan Berikutnya</span>
+              <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-gold-500/15 border border-gold-500/30 text-gold-300">#01 • ${topDate}</span>
             </div>
-            <h4 class="font-serif text-lg font-bold text-white">${activePerf.name}</h4>
-            <p class="text-xs text-slate-300 mt-0.5">${activePerf.genre} • Teknis: ${activePerf.tech || '-'}</p>
+            <h4 class="font-serif text-lg font-bold text-white">${topPerformer.name}</h4>
+            <p class="text-xs text-slate-300 mt-0.5">${topPerformer.genre}${topPerformer.coordinator ? ' • Koord: ' + topPerformer.coordinator : ''}${topPerformer.tech ? ' • Teknis: ' + topPerformer.tech : ''}</p>
           `;
         } else {
           liveNowEl.innerHTML = `
-            <p class="text-xs text-gold-300 font-semibold uppercase tracking-wider">Panggung Standby</p>
-            <h4 class="font-serif text-base font-bold text-white mt-1">Belum Ada Penampil Aktif</h4>
-            <p class="text-xs text-slate-400 mt-0.5">Ubah status penampil menjadi "Sedang Tampil" pada menu Pentas Seni.</p>
+            <p class="text-xs text-gold-300 font-semibold uppercase tracking-wider">Penampilan Berikutnya</p>
+            <h4 class="font-serif text-base font-bold text-white mt-1">Belum Ada Daftar Penampil</h4>
+            <p class="text-xs text-slate-400 mt-0.5">Tambahkan jadwal penampil pada menu Pentas Seni & Rundown.</p>
           `;
         }
 
         const nextListEl = document.getElementById('liveNextList');
-        const upcoming = sortedSeni
-          .filter(s => s.status === 'Menunggu' || s.status === 'Soundcheck')
-          .sort((a, b) => (a.date || '').localeCompare(b.date || ''))
-          .slice(0, 3);
+        const upcoming = sortedSeni.slice(1, 4);
         if (upcoming.length === 0) {
           nextListEl.innerHTML = `<p class="text-xs text-slate-500 italic">Tidak ada antrean jadwal berikutnya.</p>`;
         } else {
-          nextListEl.innerHTML = upcoming.map(item => {
+          nextListEl.innerHTML = upcoming.map((item, idx) => {
             const displayDate = AppConfig.formatDateIndo(item.date || db.settings.eventDate);
             return `
             <div class="flex items-center justify-between p-2.5 rounded-xl bg-midnight-900/75 border border-gold-500/20 text-xs">
               <div>
-                <p class="font-semibold text-white">${item.name}</p>
+                <p class="font-semibold text-white"><span class="font-mono text-gold-400 mr-1.5">#0${idx + 2}</span>${item.name}</p>
                 <p class="text-[11px] text-slate-400">${item.genre}${item.coordinator ? ' • Koord: ' + item.coordinator : ''}</p>
               </div>
               <span class="px-2 py-0.5 rounded-lg bg-gold-500/15 border border-gold-500/30 text-gold-300 font-mono font-semibold text-[11px] shrink-0">${displayDate}</span>
