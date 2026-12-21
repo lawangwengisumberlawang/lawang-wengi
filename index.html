@@ -2395,9 +2395,25 @@
         document.getElementById('kpiLunasCount').textContent = `${sum.lunasCount} Lunas`;
         document.getElementById('kpiOccupancyBar').style.width = `${sum.occupancyPercent}%`;
 
-        // Live Stage Monitor: Urutkan sesuai daftar Pentas Seni (berdasarkan tanggal pentas)
-        const sortedSeni = [...db.seni].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-        const topPerformer = sortedSeni[0];
+        // Live Stage Monitor: Pisahkan pengisi acara yang tanggalnya sudah terlewat (disable, jangan dihapus)
+        const todayWib = new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Asia/Jakarta',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        }).format(new Date());
+
+        const sortedSeni = [...db.seni]
+          .sort((a, b) => (a.date || '').localeCompare(b.date || ''))
+          .map((item, idx) => ({
+            ...item,
+            orderNum: idx + 1,
+            isPast: Boolean(item.date && item.date < todayWib)
+          }));
+
+        const upcomingSeni = sortedSeni.filter(item => !item.isPast);
+        const pastSeni = sortedSeni.filter(item => item.isPast);
+        const topPerformer = upcomingSeni[0] || null;
         const liveNowEl = document.getElementById('liveNowContainer');
 
         if (topPerformer) {
@@ -2405,10 +2421,16 @@
           liveNowEl.innerHTML = `
             <div class="flex items-center justify-between text-xs text-gold-300 mb-1">
               <span class="font-semibold uppercase tracking-wider">Penampilan Berikutnya</span>
-              <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-gold-500/15 border border-gold-500/30 text-gold-300">#01 • ${topDate}</span>
+              <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-gold-500/15 border border-gold-500/30 text-gold-300">#${String(topPerformer.orderNum).padStart(2, '0')} • ${topDate}</span>
             </div>
             <h4 class="font-serif text-lg font-bold text-white">${topPerformer.name}</h4>
             <p class="text-xs text-slate-300 mt-0.5">${topPerformer.genre}${topPerformer.coordinator ? ' • Koord: ' + topPerformer.coordinator : ''}${topPerformer.tech ? ' • Teknis: ' + topPerformer.tech : ''}</p>
+          `;
+        } else if (sortedSeni.length > 0) {
+          liveNowEl.innerHTML = `
+            <p class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Penampilan Berikutnya</p>
+            <h4 class="font-serif text-base font-bold text-slate-300 mt-1">Semua Jadwal Telah Selesai</h4>
+            <p class="text-xs text-slate-400 mt-0.5">Seluruh pengisi acara yang terdaftar telah melewati tanggal tampil dan tetap tersimpan sebagai arsip.</p>
           `;
         } else {
           liveNowEl.innerHTML = `
@@ -2419,17 +2441,33 @@
         }
 
         const nextListEl = document.getElementById('liveNextList');
-        const upcoming = sortedSeni.slice(1, 4);
-        if (upcoming.length === 0) {
+        const nextUpcoming = upcomingSeni.slice(1, 5);
+        const queueItems = [...nextUpcoming, ...pastSeni];
+
+        if (queueItems.length === 0) {
           nextListEl.innerHTML = `<p class="text-xs text-slate-500 italic">Tidak ada antrean jadwal berikutnya.</p>`;
         } else {
-          nextListEl.innerHTML = upcoming.map((item, idx) => {
+          nextListEl.innerHTML = queueItems.map(item => {
             const displayDate = AppConfig.formatDateIndo(item.date || db.settings.eventDate);
+            if (item.isPast) {
+              return `
+              <div aria-disabled="true" class="flex items-center justify-between p-2.5 rounded-xl bg-midnight-950/60 border border-slate-700/50 text-xs opacity-50 grayscale pointer-events-none select-none">
+                <div class="min-w-0 pr-2">
+                  <p class="font-semibold text-slate-400 line-through truncate"><span class="font-mono text-slate-500 mr-1.5 no-underline">#${String(item.orderNum).padStart(2, '0')}</span>${item.name}</p>
+                  <p class="text-[11px] text-slate-500 truncate">${item.genre}${item.coordinator ? ' • Koord: ' + item.coordinator : ''}</p>
+                </div>
+                <div class="flex flex-col items-end gap-0.5 shrink-0">
+                  <span class="px-2 py-0.5 rounded-lg bg-slate-800/80 border border-slate-700 text-slate-400 font-mono font-semibold text-[11px]">${displayDate}</span>
+                  <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Selesai</span>
+                </div>
+              </div>
+              `;
+            }
             return `
             <div class="flex items-center justify-between p-2.5 rounded-xl bg-midnight-900/75 border border-gold-500/20 text-xs">
-              <div>
-                <p class="font-semibold text-white"><span class="font-mono text-gold-400 mr-1.5">#0${idx + 2}</span>${item.name}</p>
-                <p class="text-[11px] text-slate-400">${item.genre}${item.coordinator ? ' • Koord: ' + item.coordinator : ''}</p>
+              <div class="min-w-0 pr-2">
+                <p class="font-semibold text-white truncate"><span class="font-mono text-gold-400 mr-1.5">#${String(item.orderNum).padStart(2, '0')}</span>${item.name}</p>
+                <p class="text-[11px] text-slate-400 truncate">${item.genre}${item.coordinator ? ' • Koord: ' + item.coordinator : ''}</p>
               </div>
               <span class="px-2 py-0.5 rounded-lg bg-gold-500/15 border border-gold-500/30 text-gold-300 font-mono font-semibold text-[11px] shrink-0">${displayDate}</span>
             </div>
