@@ -1315,9 +1315,15 @@
               <h3 class="font-serif text-xl font-bold text-gold-400">Galeri Foto</h3>
               <p class="text-xs text-slate-400 mt-0.5">Arsip dokumentasi suasana kegiatan malam LAWANG WENGI tersusun dalam folder tanggal pelaksanaan.</p>
             </div>
-            <button type="button" onclick="EventController.openGalleryModal()" class="btn-gold px-4 py-2.5 rounded-xl text-sm flex items-center justify-center gap-2 shrink-0">
-              <span>Unggah Foto Kegiatan</span>
-            </button>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button type="button" id="btnSyncLocalPhotos" onclick="EventController.syncLocalPhotosToDrive()" class="hidden px-3.5 py-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+                <span>Upload Foto Lokal ke Drive</span>
+              </button>
+              <button type="button" onclick="EventController.openGalleryModal()" class="btn-gold px-4 py-2.5 rounded-xl text-sm flex items-center justify-center gap-2 shrink-0">
+                <span>Unggah Foto Kegiatan</span>
+              </button>
+            </div>
           </div>
 
           <div id="galleryGridContainer" class="space-y-6">
@@ -2897,6 +2903,19 @@
         const container = document.getElementById('galleryGridContainer');
         if (!container) return;
 
+        // Tampilkan tombol sinkronisasi jika ada foto yang masih tersimpan lokal (belum punya link Drive)
+        const syncBtn = document.getElementById('btnSyncLocalPhotos');
+        const localOnlyCount = (db.gallery || []).filter(p => !p.imageUrl && p.imageData).length;
+        if (syncBtn) {
+          if (localOnlyCount > 0) {
+            syncBtn.classList.remove('hidden');
+            const labelEl = syncBtn.querySelector('span');
+            if (labelEl) labelEl.textContent = `Sync ${localOnlyCount} Foto Lokal ke Drive`;
+          } else {
+            syncBtn.classList.add('hidden');
+          }
+        }
+
         if (!db.gallery || db.gallery.length === 0) {
           container.innerHTML = `
             <div class="glass-card rounded-2xl p-10 text-center space-y-3">
@@ -3884,6 +3903,44 @@
         document.getElementById('formGallery').reset();
         document.getElementById('galEventDate').value = db.settings.eventDate;
         this.openModal('modalGallery');
+      }
+
+      static async syncLocalPhotosToDrive() {
+        const db = StorageService.getData();
+        const localPhotos = (db.gallery || []).filter(p => !p.imageUrl && p.imageData);
+        if (localPhotos.length === 0) {
+          UIRenderer.showToast('Semua foto galeri sudah tersimpan di Google Drive & Sheets.', 'success');
+          return;
+        }
+
+        const btn = document.getElementById('btnSyncLocalPhotos');
+        if (btn) btn.disabled = true;
+        UIRenderer.showToast(`Mengunggah ${localPhotos.length} foto lokal ke Google Drive...`, 'success');
+
+        let successCount = 0;
+        for (const photo of localPhotos) {
+          const driveResult = await StorageService.uploadPhotoToDrive(
+            photo.eventDate || db.settings.eventDate,
+            photo.title || 'Foto Kegiatan',
+            photo.imageData,
+            'image/jpeg'
+          );
+          if (driveResult && driveResult.imageUrl) {
+            photo.id = driveResult.id || photo.id;
+            photo.imageUrl = driveResult.imageUrl;
+            photo.imageData = '';
+            successCount++;
+          }
+        }
+
+        if (successCount > 0) {
+          StorageService.saveData(db, true);
+          UIRenderer.renderGalleryGrid();
+          UIRenderer.showToast(`${successCount} foto berhasil masuk ke Google Drive & Google Sheets!`, 'success');
+        } else {
+          UIRenderer.showToast('Gagal mengunggah. Pastikan Code.gs sudah di-deploy versi terbaru (akses: Anyone).', 'error');
+        }
+        if (btn) btn.disabled = false;
       }
 
       static saveGallery(event) {
