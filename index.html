@@ -3067,6 +3067,25 @@
         const logoSrc = db.settings.customLogo || document.getElementById('sidebarLogoImg')?.src || 'Logo Gerbang Malam LAWANG WENGI_2.png';
         const treasurerDisplay = treasurerName.trim() ? treasurerName.trim() : '..........................................';
 
+        // Hitung saldo berjalan (Debit = Pemasukan, Kredit = Pengeluaran)
+        let runningBalance = 0;
+        const rowsWithBalance = allTransactions.map((t, idx) => {
+          const isIncome = t.type === 'Pemasukan';
+          const amount = Number(t.amount) || 0;
+          const debit = isIncome ? amount : 0;
+          const kredit = !isIncome ? amount : 0;
+          runningBalance += debit - kredit;
+          return {
+            no: idx + 1,
+            date: t.date,
+            desc: t.desc,
+            type: t.type,
+            debit,
+            kredit,
+            saldo: runningBalance
+          };
+        });
+
         printArea.innerHTML = `
           <div style="font-family: 'Plus Jakarta Sans', Arial, sans-serif; color: #0F172A; width: 100%; -webkit-print-color-adjust: exact; print-color-adjust: exact;">
             <!-- HEADER RESMI FULL-BLEED (MENEMPEL TEPI ATAS KERTAS A4) -->
@@ -3123,25 +3142,36 @@
               <table style="width: 100%; border-collapse: collapse; margin-bottom: 28px;">
                 <thead>
                   <tr>
-                    <th style="width: 36px; text-align: center;">No</th>
-                    <th style="width: 85px; text-align: center;">Tanggal</th>
+                    <th style="width: 30px; text-align: center;">No</th>
+                    <th style="width: 72px; text-align: center;">Tanggal</th>
                     <th style="text-align: left;">Uraian Transaksi</th>
-                    <th style="width: 95px; text-align: center;">Jenis Transaksi</th>
-                    <th style="width: 115px; text-align: right;">Nominal (Rp)</th>
+                    <th style="width: 82px; text-align: center;">Jenis Transaksi</th>
+                    <th style="width: 88px; text-align: right;">Debit</th>
+                    <th style="width: 88px; text-align: right;">Kredit</th>
+                    <th style="width: 92px; text-align: right;">Saldo</th>
                   </tr>
                 </thead>
                 <tbody>
-                  ${allTransactions.length > 0
-                    ? allTransactions.map((t, idx) => `
+                  ${rowsWithBalance.length > 0
+                    ? rowsWithBalance.map(r => `
                       <tr>
-                        <td style="text-align: center;">${idx + 1}</td>
-                        <td style="text-align: center; white-space: nowrap;">${AppConfig.formatDateIndo(t.date)}</td>
-                        <td style="text-align: left;">${t.desc}</td>
-                        <td style="text-align: center; font-weight: 600;">${t.type}</td>
-                        <td style="text-align: right; white-space: nowrap;">${t.type === 'Pemasukan' ? '+' : '-'} ${AppConfig.formatRupiah(t.amount)}</td>
+                        <td style="text-align: center;">${r.no}</td>
+                        <td style="text-align: center; white-space: nowrap;">${AppConfig.formatDateIndo(r.date)}</td>
+                        <td style="text-align: left;">${r.desc}</td>
+                        <td style="text-align: center; font-weight: 600;">${r.type}</td>
+                        <td style="text-align: right; white-space: nowrap;">${r.debit > 0 ? AppConfig.formatRupiah(r.debit) : '-'}</td>
+                        <td style="text-align: right; white-space: nowrap;">${r.kredit > 0 ? AppConfig.formatRupiah(r.kredit) : '-'}</td>
+                        <td style="text-align: right; white-space: nowrap; font-weight: 600;">${AppConfig.formatRupiah(r.saldo)}</td>
                       </tr>
-                    `).join('')
-                    : `<tr><td colspan="5" style="text-align: center; padding: 14px; color: #64748B;">Tidak ada data transaksi pada rentang tanggal yang dipilih.</td></tr>`
+                    `).join('') + `
+                      <tr style="background-color: #F1F5F9; font-weight: bold;">
+                        <td colspan="4" style="text-align: right;">Total / Saldo Akhir</td>
+                        <td style="text-align: right; white-space: nowrap;">${AppConfig.formatRupiah(totalIncome)}</td>
+                        <td style="text-align: right; white-space: nowrap;">${AppConfig.formatRupiah(totalExpense)}</td>
+                        <td style="text-align: right; white-space: nowrap;">${AppConfig.formatRupiah(netBalance)}</td>
+                      </tr>
+                    `
+                    : `<tr><td colspan="7" style="text-align: center; padding: 14px; color: #64748B;">Tidak ada data transaksi pada rentang tanggal yang dipilih.</td></tr>`
                   }
                 </tbody>
               </table>
