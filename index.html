@@ -865,11 +865,15 @@
        PRINT CSS KHUSUS EXPORT LAPORAN PDF RESMI BERKOP LAWANG WENGI
        ========================================================================== */
     @media print {
+      @page {
+        size: A4 portrait;
+        margin: 14mm 14mm 16mm 14mm;
+      }
       body {
         background: #FFFFFF !important;
         color: #0F172A !important;
       }
-      .starfield, .ambient-orb-1, .ambient-orb-2, #sidebarNav, #mobileBottomNav, #toastContainer, .no-print {
+      .starfield, .ambient-orb-1, .ambient-orb-2, #sidebarNav, #mobileBottomNav, #toastContainer, .no-print, [id^="modal"] {
         display: none !important;
       }
       #mainWrapper {
@@ -880,6 +884,7 @@
         display: block !important;
         width: 100% !important;
         color: #000 !important;
+        padding: 0 !important;
       }
       .glass-card {
         background: #FFFFFF !important;
@@ -892,7 +897,7 @@
         border-collapse: collapse;
       }
       th, td {
-        border: 1px solid #94A3B8 !important;
+        border: 1px solid #64748B !important;
         padding: 6px 8px !important;
         color: #000 !important;
         font-size: 11px !important;
@@ -900,6 +905,11 @@
       th {
         background-color: #F1F5F9 !important;
         font-weight: bold !important;
+      }
+      .print-no-border th,
+      .print-no-border td {
+        border: none !important;
+        background: transparent !important;
       }
     }
   </style>
@@ -1459,9 +1469,9 @@
                   <p class="text-xs text-slate-400">Otomatis menggabungkan pemasukan biaya registrasi lapak berstatus Lunas dengan transaksi manual.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2.5">
-                  <button type="button" onclick="ExportService.printPdfReport()" class="px-4 py-2.5 rounded-xl bg-midnight-800 hover:bg-midnight-700 border border-gold-500/35 text-gold-300 text-xs font-semibold flex items-center gap-2 transition">
+                  <button type="button" onclick="EventController.openPdfFilterModal()" class="px-4 py-2.5 rounded-xl bg-midnight-800 hover:bg-midnight-700 border border-gold-500/35 text-gold-300 text-xs font-semibold flex items-center gap-2 transition">
                     <i data-lucide="printer" class="w-4 h-4"></i>
-                    <span>Cetak / Export PDF</span>
+                    <span>Simpan PDF</span>
                   </button>
                   <button type="button" onclick="EventController.openFinanceModal()" class="btn-gold px-4 py-2.5 rounded-xl text-xs flex items-center gap-2">
                     <i data-lucide="plus-circle" class="w-4 h-4"></i>
@@ -1963,32 +1973,61 @@
     </div>
   </div>
 
+  <!-- 10. MODAL FILTER PERIODE REKAP SIMPAN PDF (A4) -->
+  <div id="modalPdfFilter" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl max-w-md w-full p-6 border border-gold-500/40 space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-gold-500/20">
+        <h3 class="font-serif text-base font-bold text-gold-400 flex items-center gap-2">
+          <i data-lucide="file-text" class="w-5 h-5 text-gold-400"></i>
+          <span>Rekap & Simpan PDF (A4)</span>
+        </h3>
+        <button type="button" onclick="EventController.closeModal('modalPdfFilter')" class="text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-300">Pilih rentang tanggal transaksi untuk dicetak dalam laporan keuangan resmi ukuran <strong>A4</strong> berkop <strong>LAWANG WENGI</strong>.</p>
+      <form onsubmit="EventController.generateFilteredPdf(event)" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="pdfStartDate" class="block text-xs font-semibold text-gold-300 mb-1">Tanggal Mulai *</label>
+            <input id="pdfStartDate" type="date" required class="form-input-gold w-full px-3.5 py-2 rounded-xl text-sm">
+          </div>
+          <div>
+            <label for="pdfEndDate" class="block text-xs font-semibold text-gold-300 mb-1">Tanggal Selesai *</label>
+            <input id="pdfEndDate" type="date" required class="form-input-gold w-full px-3.5 py-2 rounded-xl text-sm">
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="pdfPlace" class="block text-xs font-semibold text-gold-300 mb-1">Tempat Tanda Tangan</label>
+            <input id="pdfPlace" type="text" value="Sumberlawang" placeholder="Contoh: Sumberlawang" class="form-input-gold w-full px-3.5 py-2 rounded-xl text-sm">
+          </div>
+          <div>
+            <label for="pdfTreasurer" class="block text-xs font-semibold text-gold-300 mb-1">Nama Bendahara</label>
+            <input id="pdfTreasurer" type="text" placeholder="Kosongkan untuk titik-titik" class="form-input-gold w-full px-3.5 py-2 rounded-xl text-sm">
+          </div>
+        </div>
+        <div class="flex justify-end gap-2.5 pt-3 border-t border-gold-500/20">
+          <button type="button" onclick="EventController.closeModal('modalPdfFilter')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">Batal</button>
+          <button type="submit" class="btn-gold px-5 py-2 rounded-xl text-xs flex items-center gap-1.5">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span>Simpan PDF</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- ==========================================================================
-       JAVASCRIPT ARSITEKTUR MODULAR ES6+
+       LOGIKA UTAMA APLIKASI (SPA, STORAGE, GAS SYNC, UI RENDERER, CONTROLLER)
        ========================================================================== -->
   <script>
     /**
-     * KONFIGURASI ENDPOINT GOOGLE APPS SCRIPT (GAS)
-     * URL Web App (/exec) hasil deploy Google Apps Script telah tertanam permanen.
-     */
-    const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzGZnR85Vj-DEX_Hs4cgBBblQtCJMF5bQMetGdyHNcnJZUuDK2uzMFt5S0bERuAf11F/exec';
-
-    /**
-     * 1. AppConfig: Konstanta aplikasi, pengaturan default, dan generator ID Asia/Jakarta
+     * 1. AppConfig: Konstanta, URL Web App Google Apps Script, & Helper Format
      */
     class AppConfig {
       static STORAGE_KEY = 'LAWANG_WENGI_DB_V1';
-
-      static DEFAULT_SETTINGS = {
-        eventName: 'LAWANG WENGI',
-        eventDate: new Date().toISOString().split('T')[0],
-        eventLocation: 'Halaman Kantor Kecamatan Sumberlawang',
-        totalBooths: 40,
-        taglineLine1: 'Siji Panggonan - Akeh Gagasan',
-        taglineLine2: 'Mbangun Sumberlawang',
-        customLogo: '',
-        adminPassword: 'km29'
-      };
+      static GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbx_DEFAULT_PLACEHOLDER/exec';
 
       static formatRupiah(num) {
         const val = Number(num) || 0;
@@ -1997,196 +2036,168 @@
 
       static formatDateIndo(dateStr) {
         if (!dateStr) return '-';
-        const clean = String(dateStr).trim();
-        if (/^\d{4}-\d{2}-\d{2}$/.test(clean)) {
-          const [y, m, d] = clean.split('-');
-          return `${d}/${m}/${y}`;
-        }
-        const parsed = new Date(clean);
-        if (!isNaN(parsed.getTime())) {
-          const d = String(parsed.getDate()).padStart(2, '0');
-          const m = String(parsed.getMonth() + 1).padStart(2, '0');
-          const y = parsed.getFullYear();
-          return `${d}/${m}/${y}`;
-        }
-        return clean;
+        const clean = String(dateStr).split('T')[0];
+        const parts = clean.split('-');
+        if (parts.length !== 3) return dateStr;
+        return `${parts[2]}/${parts[1]}/${parts[0]}`;
       }
 
       static formatWhatsApp(phone) {
-        let cleaned = String(phone || '').replace(/\D/g, '');
-        if (cleaned.startsWith('0')) {
-          cleaned = '62' + cleaned.substring(1);
-        } else if (!cleaned.startsWith('62') && cleaned.length > 0) {
-          cleaned = '62' + cleaned;
-        }
-        return cleaned;
+        let digits = String(phone || '').replace(/\D/g, '');
+        if (digits.startsWith('0')) digits = '62' + digits.slice(1);
+        else if (digits && !digits.startsWith('62')) digits = '62' + digits;
+        return digits;
+      }
+
+      static generateId(prefix = 'LW') {
+        const rand = Math.floor(100000 + Math.random() * 900000);
+        return `${prefix}-${Date.now().toString().slice(-4)}${rand}`;
       }
 
       static extractDriveFileId(url) {
-        if (!url || typeof url !== 'string') return '';
-        const matchIdParam = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+        if (!url) return '';
+        const str = String(url);
+        const matchIdParam = str.match(/[?&]id=([a-zA-Z0-9_-]{15,})/);
         if (matchIdParam) return matchIdParam[1];
-        const matchPath = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
-        if (matchPath) return matchPath[1];
+        const matchFileD = str.match(/\/d\/([a-zA-Z0-9_-]{15,})/);
+        if (matchFileD) return matchFileD[1];
         return '';
       }
 
-      static getDisplayImageUrl(urlOrData, size = 'w1000') {
-        if (!urlOrData) return '';
-        if (urlOrData.startsWith('data:image/')) return urlOrData;
-        const fileId = this.extractDriveFileId(urlOrData);
-        if (fileId) {
-          return `https://drive.google.com/thumbnail?id=${fileId}&sz=${size}`;
+      static getDisplayImageUrl(rawUrl, size = 'w1000') {
+        if (!rawUrl) return '';
+        if (String(rawUrl).startsWith('data:')) return rawUrl;
+        const driveId = this.extractDriveFileId(rawUrl);
+        if (driveId) {
+          return `https://drive.google.com/thumbnail?id=${driveId}&sz=${size}`;
         }
-        return urlOrData;
-      }
-
-      static generateId(prefix) {
-        const now = new Date();
-        const parts = new Intl.DateTimeFormat('en-GB', {
-          timeZone: 'Asia/Jakarta',
-          year: 'numeric',
-          month: '2-digit',
-          day: '2-digit',
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit',
-          hour12: false
-        }).formatToParts(now);
-
-        const map = {};
-        parts.forEach(p => { map[p.type] = p.value; });
-        const stamp = `${map.year}${map.month}${map.day}${map.hour}${map.minute}${map.second}`;
-        const rand = Math.floor(100 + Math.random() * 900);
-        return `${prefix}-${stamp}-${rand}`;
+        return rawUrl;
       }
     }
 
     /**
-     * 2. StorageService: Manajemen LocalStorage, Backup/Restore JSON, dan Sinkronisasi GAS
+     * 2. StorageService: Penyimpanan Lokal (localStorage) + Sinkronisasi Google Sheets/Drive
      */
     class StorageService {
+      static getDefaultData() {
+        const todayWib = new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Asia/Jakarta',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        }).format(new Date());
+
+        return {
+          settings: {
+            eventName: 'LAWANG WENGI',
+            eventDate: todayWib,
+            eventLocation: 'Halaman Kantor Kecamatan Sumberlawang',
+            totalBooths: 40,
+            taglineLine1: 'Siji Panggonan - Akeh Gagasan',
+            taglineLine2: 'Mbangun Sumberlawang',
+            adminPassword: 'km29',
+            customLogo: ''
+          },
+          umkm: [],
+          seni: [],
+          finance: [],
+          gallery: []
+        };
+      }
+
       static getData() {
         try {
           const raw = localStorage.getItem(AppConfig.STORAGE_KEY);
-          if (!raw) {
-            const initial = {
-              settings: { ...AppConfig.DEFAULT_SETTINGS },
-              umkm: [],
-              seni: [],
-              finance: [],
-              gallery: []
-            };
-            this.saveData(initial, false);
-            return initial;
-          }
+          if (!raw) return this.getDefaultData();
           const parsed = JSON.parse(raw);
+          const def = this.getDefaultData();
           return {
-            settings: { ...AppConfig.DEFAULT_SETTINGS, ...(parsed.settings || {}) },
+            settings: { ...def.settings, ...(parsed.settings || {}) },
             umkm: Array.isArray(parsed.umkm) ? parsed.umkm : [],
             seni: Array.isArray(parsed.seni) ? parsed.seni : [],
             finance: Array.isArray(parsed.finance) ? parsed.finance : [],
             gallery: Array.isArray(parsed.gallery) ? parsed.gallery : []
           };
         } catch (err) {
-          console.error('Gagal membaca database lokal:', err);
-          return {
-            settings: { ...AppConfig.DEFAULT_SETTINGS },
-            umkm: [],
-            seni: [],
-            finance: [],
-            gallery: []
-          };
+          return this.getDefaultData();
         }
       }
 
-      static saveData(data, syncCloud = true) {
+      static saveData(data, syncRemote = false) {
         try {
           localStorage.setItem(AppConfig.STORAGE_KEY, JSON.stringify(data));
-          if (syncCloud) {
-            this.pushToGas(data);
-          }
         } catch (err) {
-          UIRenderer.showToast('Penyimpanan penuh! Hapus beberapa foto galeri atau backup data.', 'error');
+          UIRenderer.showToast('Penyimpanan lokal penuh. Hapus sebagian foto lokal atau sinkronkan ke Drive.', 'error');
         }
-      }
-
-      static isGasConfigured() {
-        return GAS_WEBAPP_URL && GAS_WEBAPP_URL.startsWith('https://script.google.com/');
+        if (syncRemote) {
+          this.pushToGas(data);
+        }
       }
 
       static async pullFromGas() {
-        if (!this.isGasConfigured()) return;
+        if (!AppConfig.GAS_WEBAPP_URL || AppConfig.GAS_WEBAPP_URL.includes('DEFAULT_PLACEHOLDER')) return;
         try {
-          const res = await fetch(`${GAS_WEBAPP_URL}?action=getAll`);
+          const res = await fetch(`${AppConfig.GAS_WEBAPP_URL}?action=getAll`, { method: 'GET' });
           const json = await res.json();
           if (json && json.status === 'success' && json.data) {
-            const current = this.getData();
+            const localDb = this.getData();
             const merged = {
-              settings: { ...current.settings, ...(json.data.settings || {}) },
-              umkm: json.data.umkm || current.umkm,
-              seni: json.data.seni || current.seni,
-              finance: json.data.finance || current.finance,
-              gallery: Array.isArray(json.data.gallery) && json.data.gallery.length > 0
-                ? json.data.gallery
-                : current.gallery
+              settings: { ...localDb.settings, ...(json.data.settings || {}), customLogo: localDb.settings.customLogo || '' },
+              umkm: Array.isArray(json.data.umkm) ? json.data.umkm : localDb.umkm,
+              seni: Array.isArray(json.data.seni) ? json.data.seni : localDb.seni,
+              finance: Array.isArray(json.data.finance) ? json.data.finance : localDb.finance,
+              gallery: Array.isArray(json.data.gallery) ? json.data.gallery : localDb.gallery
             };
             this.saveData(merged, false);
             UIRenderer.refreshAll();
-            UIRenderer.showToast('Data tersinkronisasi dari Google Spreadsheet.', 'success');
           }
         } catch (err) {
-          console.warn('Mode lokal aktif (sinkronisasi GAS dilewati):', err);
+          console.warn('Sinkronisasi tarik GAS gagal / mode offline:', err);
         }
       }
 
       static async pushToGas(data) {
-        if (!this.isGasConfigured()) return;
+        if (!AppConfig.GAS_WEBAPP_URL || AppConfig.GAS_WEBAPP_URL.includes('DEFAULT_PLACEHOLDER')) return;
         try {
-          // Hanya kirim link foto (tanpa base64) agar sinkronisasi ke Google Sheets tetap ringan
-          const lightweightGallery = (data.gallery || []).map(g => ({
-            id: g.id,
-            eventDate: g.eventDate,
-            title: g.title,
-            imageUrl: g.imageUrl || (g.imageData && /^https?:\/\//.test(g.imageData) ? g.imageData : '')
-          })).filter(g => g.imageUrl);
-
           const payload = {
             action: 'syncAll',
             data: {
-              settings: data.settings,
-              umkm: data.umkm,
-              seni: data.seni,
-              finance: data.finance,
-              gallery: lightweightGallery
+              settings: { ...(data.settings || {}), customLogo: '' },
+              umkm: data.umkm || [],
+              seni: data.seni || [],
+              finance: data.finance || [],
+              gallery: (data.gallery || []).filter(g => g && g.imageUrl).map(g => ({
+                id: g.id,
+                eventDate: g.eventDate,
+                title: g.title,
+                imageUrl: g.imageUrl
+              }))
             }
           };
-          await fetch(GAS_WEBAPP_URL, {
+          await fetch(AppConfig.GAS_WEBAPP_URL, {
             method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify(payload)
           });
         } catch (err) {
-          console.warn('Gagal mengirim pembaruan ke GAS:', err);
+          console.warn('Sinkronisasi kirim GAS gagal:', err);
         }
       }
 
       static async uploadPhotoToDrive(eventDate, title, base64Data, mimeType = 'image/jpeg') {
-        if (!this.isGasConfigured()) return null;
+        if (!AppConfig.GAS_WEBAPP_URL || AppConfig.GAS_WEBAPP_URL.includes('DEFAULT_PLACEHOLDER')) return null;
         try {
-          const payload = {
-            action: 'uploadPhoto',
-            id: AppConfig.generateId('LW-IMG'),
-            eventDate,
-            title,
-            mimeType,
-            base64Data
-          };
-          const res = await fetch(GAS_WEBAPP_URL, {
+          const res = await fetch(AppConfig.GAS_WEBAPP_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(payload)
+            body: JSON.stringify({
+              action: 'uploadPhoto',
+              id: AppConfig.generateId('LW-IMG'),
+              eventDate,
+              title,
+              base64Data,
+              mimeType
+            })
           });
           const json = await res.json();
           if (json && json.status === 'success' && json.data) {
@@ -2194,21 +2205,21 @@
           }
           return null;
         } catch (err) {
-          console.warn('Gagal upload foto ke Google Drive, menggunakan penyimpanan lokal:', err);
+          console.warn('Upload ke Drive gagal:', err);
           return null;
         }
       }
 
       static backupJson() {
-        const data = this.getData();
-        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const db = this.getData();
+        const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `Backup_LAWANG_WENGI_${new Date().toISOString().slice(0, 10)}.json`;
+        a.download = `BACKUP_LAWANG_WENGI_${db.settings.eventDate || 'data'}.json`;
         a.click();
         URL.revokeObjectURL(url);
-        UIRenderer.showToast('Backup database JSON berhasil diunduh.', 'success');
+        UIRenderer.showToast('File backup JSON berhasil diunduh.', 'success');
       }
 
       static restoreJson(event) {
@@ -2217,60 +2228,47 @@
         const reader = new FileReader();
         reader.onload = (e) => {
           try {
-            const imported = JSON.parse(e.target.result);
-            if (!imported || typeof imported !== 'object') throw new Error('Format JSON tidak valid');
-            const restored = {
-              settings: { ...AppConfig.DEFAULT_SETTINGS, ...(imported.settings || {}) },
-              umkm: Array.isArray(imported.umkm) ? imported.umkm : [],
-              seni: Array.isArray(imported.seni) ? imported.seni : [],
-              finance: Array.isArray(imported.finance) ? imported.finance : [],
-              gallery: Array.isArray(imported.gallery) ? imported.gallery : []
-            };
-            this.saveData(restored, true);
+            const parsed = JSON.parse(e.target.result);
+            if (!parsed || typeof parsed !== 'object') throw new Error('Format tidak valid');
+            this.saveData(parsed, true);
             UIRenderer.refreshAll();
             UIRenderer.showToast('Database berhasil dipulihkan dari file JSON.', 'success');
           } catch (err) {
-            UIRenderer.showToast('Gagal memulihkan file JSON: format tidak sesuai.', 'error');
+            UIRenderer.showToast('Gagal memulihkan: file JSON tidak valid.', 'error');
           }
-          event.target.value = '';
         };
         reader.readAsText(file);
+        event.target.value = '';
       }
 
       static resetAllPrompt() {
         EventController.openConfirm(
           'Kosongkan Seluruh Database?',
-          'Semua data tenant UMKM, jadwal pentas seni, transaksi kas, dan galeri foto akan dihapus permanen. Pastikan Anda sudah mengunduh backup.',
+          'Semua data UMKM, Pentas Seni, Keuangan, dan Galeri akan dihapus permanen. Pastikan Anda sudah melakukan Backup JSON terlebih dahulu.',
           () => {
-            const currentSettings = this.getData().settings;
-            const fresh = {
-              settings: currentSettings,
-              umkm: [],
-              seni: [],
-              finance: [],
-              gallery: []
-            };
-            this.saveData(fresh, true);
+            const def = this.getDefaultData();
+            this.saveData(def, true);
             UIRenderer.refreshAll();
-            UIRenderer.showToast('Seluruh data berhasil dikosongkan.', 'success');
+            UIRenderer.showToast('Seluruh database berhasil dikosongkan.', 'success');
           }
         );
       }
     }
 
     /**
-     * 3. CalculationEngine: Perhitungan KPI, Keuangan, Okupansi, dan Deteksi Bentrok Rundown
+     * 3. CalculationEngine: Perhitungan Ringkasan KPI & Keuangan
      */
     class CalculationEngine {
       static getSummary() {
         const db = StorageService.getData();
         const totalBooths = Math.max(1, Number(db.settings.totalBooths) || 40);
-        const occupiedBooths = db.umkm.length;
-        const occupancyPercent = Math.min(100, Math.round((occupiedBooths / totalBooths) * 100));
+        const totalUmkm = db.umkm.length;
+        const lunasCount = db.umkm.filter(u => u.status === 'Lunas').length;
+        const occupancyPct = Math.min(100, Math.round((totalUmkm / totalBooths) * 100));
 
-        const lunasTenants = db.umkm.filter(t => t.status === 'Lunas');
-        const boothIncomeLunas = lunasTenants.reduce((acc, t) => acc + (Number(t.fee) || 0), 0);
-        const totalUmkmOmzet = db.umkm.reduce((acc, t) => acc + (Number(t.omzet) || 0), 0);
+        const boothIncomeLunas = db.umkm
+          .filter(u => u.status === 'Lunas')
+          .reduce((acc, u) => acc + (Number(u.fee) || 0), 0);
 
         const manualIncome = db.finance
           .filter(f => f.type === 'Pemasukan')
@@ -2282,85 +2280,43 @@
 
         const totalIncome = boothIncomeLunas + manualIncome;
         const netBalance = totalIncome - totalExpense;
-        const totalSeniDuration = db.seni.reduce((acc, s) => acc + (Number(s.duration) || 0), 0);
 
         return {
           totalBooths,
-          occupiedBooths,
-          occupancyPercent,
-          lunasCount: lunasTenants.length,
+          totalUmkm,
+          lunasCount,
+          occupancyPct,
           boothIncomeLunas,
-          totalUmkmOmzet,
           manualIncome,
           totalIncome,
           totalExpense,
-          netBalance,
-          seniCount: db.seni.length,
-          totalSeniDuration
+          netBalance
         };
-      }
-
-      static timeToMinutes(timeStr) {
-        if (!timeStr || !timeStr.includes(':')) return 0;
-        const [h, m] = timeStr.split(':').map(Number);
-        return (h * 60) + m;
-      }
-
-      static minutesToTime(totalMinutes) {
-        const normalized = ((totalMinutes % 1440) + 1440) % 1440;
-        const h = String(Math.floor(normalized / 60)).padStart(2, '0');
-        const m = String(normalized % 60).padStart(2, '0');
-        return `${h}:${m}`;
-      }
-
-      static calculateEndTime(startTime, durationMinutes) {
-        const startMin = this.timeToMinutes(startTime);
-        return this.minutesToTime(startMin + (Number(durationMinutes) || 0));
-      }
-
-      static checkScheduleOverlap(startTime, duration, excludeId = null) {
-        const db = StorageService.getData();
-        const newStart = this.timeToMinutes(startTime);
-        const newEnd = newStart + (Number(duration) || 0);
-
-        return db.seni.find(item => {
-          if (excludeId && item.id === excludeId) return false;
-          const existStart = this.timeToMinutes(item.startTime);
-          const existEnd = existStart + (Number(item.duration) || 0);
-          return newStart < existEnd && newEnd > existStart;
-        });
       }
     }
 
     /**
-     * 4. UIRenderer: Rendering seluruh komponen antarmuka, grafik Chart.js, denah lapak, dan toast
+     * 4. UIRenderer: Render Seluruh Tampilan Dashboard, Denah, Tabel, Galeri, & Grafik
      */
     class UIRenderer {
       static chartCategoryInstance = null;
-      static chartFinanceInstance = null;
 
       static showToast(message, type = 'success') {
         const container = document.getElementById('toastContainer');
         if (!container) return;
-
-        const toast = document.createElement('div');
-        const isError = type === 'error';
-        toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg border backdrop-blur-md transition-all duration-300 transform translate-x-0 ${
-          isError
-            ? 'bg-red-950/90 border-red-500/50 text-red-100'
-            : 'bg-midnight-900/95 border-gold-500/50 text-gold-100'
+        const el = document.createElement('div');
+        const isErr = type === 'error';
+        el.className = `pointer-events-auto px-4 py-3 rounded-xl text-xs font-semibold shadow-xl border backdrop-blur-md transition-all duration-300 ${
+          isErr
+            ? 'bg-red-950/90 border-red-400/50 text-red-100'
+            : 'bg-midnight-900/95 border-gold-400/50 text-gold-200'
         }`;
-
-        toast.innerHTML = `
-          <span class="w-2.5 h-2.5 rounded-full shrink-0 ${isError ? 'bg-red-400' : 'bg-gold-400'}"></span>
-          <p class="text-xs font-medium flex-1">${message}</p>
-        `;
-
-        container.appendChild(toast);
+        el.textContent = message;
+        container.appendChild(el);
         setTimeout(() => {
-          toast.style.opacity = '0';
-          toast.style.transform = 'translateX(20px)';
-          setTimeout(() => toast.remove(), 300);
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(-8px)';
+          setTimeout(() => el.remove(), 300);
         }, 3200);
       }
 
@@ -2368,97 +2324,64 @@
         const db = StorageService.getData();
         const s = db.settings;
 
-        const setVal = (id, val) => {
-          const el = document.getElementById(id);
-          if (el) el.value = val;
-        };
-        const setText = (id, val) => {
-          const el = document.getElementById(id);
-          if (el) el.textContent = val;
-        };
+        const setElText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+        const setElVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
 
-        setVal('setEventName', s.eventName);
-        setVal('setEventDate', s.eventDate);
-        setVal('setEventLocation', s.eventLocation);
-        setVal('setTotalBooths', s.totalBooths);
-        setVal('setTaglineLine1', s.taglineLine1);
-        setVal('setTaglineLine2', s.taglineLine2);
-        setVal('setAdminPassword', s.adminPassword || 'km29');
-        setVal('galEventDate', s.eventDate);
-        setVal('finDate', s.eventDate);
+        setElText('sidebarEventTitle', s.eventName || 'LAWANG WENGI');
+        setElText('sidebarEventDate', AppConfig.formatDateIndo(s.eventDate));
+        setElText('headerLocationBadge', s.eventLocation || '-');
+        setElText('sidebarLogoTaglineLine1', s.taglineLine1 || '');
+        setElText('sidebarLogoTaglineLine2', s.taglineLine2 || '');
 
-        setText('sidebarEventTitle', s.eventName);
-        setText('sidebarEventDate', AppConfig.formatDateIndo(s.eventDate));
-        setText('headerLocationBadge', s.eventLocation);
-        setText('sidebarLogoTaglineLine1', s.taglineLine1);
-        setText('sidebarLogoTaglineLine2', s.taglineLine2);
+        setElVal('setEventName', s.eventName || 'LAWANG WENGI');
+        setElVal('setEventDate', s.eventDate || '');
+        setElVal('setEventLocation', s.eventLocation || '');
+        setElVal('setTotalBooths', s.totalBooths || 40);
+        setElVal('setTaglineLine1', s.taglineLine1 || '');
+        setElVal('setTaglineLine2', s.taglineLine2 || '');
+        setElVal('setAdminPassword', s.adminPassword || 'km29');
 
         if (s.customLogo) {
-          ['sidebarLogoImg', 'mobileLogoImg', 'epassLogoImg'].forEach(imgId => {
-            const img = document.getElementById(imgId);
-            if (img) {
-              img.src = s.customLogo;
-              img.classList.remove('hidden');
-            }
+          ['sidebarLogoImg', 'mobileLogoImg', 'epassLogoImg'].forEach(id => {
+            const img = document.getElementById(id);
+            if (img) img.src = s.customLogo;
           });
-          const sSvg = document.getElementById('sidebarLogoSvg');
-          const mSvg = document.getElementById('mobileLogoSvg');
-          if (sSvg) sSvg.classList.add('hidden');
-          if (mSvg) mSvg.classList.add('hidden');
         }
       }
 
       static updateAdminLockUI() {
         const unlocked = EventController.isAdminUnlocked;
-        const btnRetribusi = document.getElementById('btnScanRetribusi');
-        const btnUmkm = document.getElementById('btnAddTenantUmkm');
-        const btnSeni = document.getElementById('btnAddPenampilSeni');
         const lockIcon = document.getElementById('settingsLockIconDesktop');
-
-        if (btnRetribusi) {
-          btnRetribusi.disabled = false;
-          btnRetribusi.classList.toggle('opacity-60', !unlocked);
-          btnRetribusi.title = unlocked
-            ? 'Scan QR E-Pass untuk pembayaran retribusi UMKM'
-            : 'Klik untuk membuka akses admin dan pemindai retribusi UMKM';
-          btnRetribusi.innerHTML = `<i data-lucide="${unlocked ? 'scan-line' : 'lock'}" class="w-4 h-4 text-emerald-300"></i><span>Retribusi</span>`;
-        }
-
-        if (btnUmkm) {
-          btnUmkm.disabled = false;
-          btnUmkm.classList.toggle('opacity-60', !unlocked);
-          btnUmkm.title = unlocked
-            ? 'Tambah data UMKM baru'
-            : 'Klik untuk membuka akses admin dan tambah data UMKM';
-          btnUmkm.innerHTML = `<i data-lucide="${unlocked ? 'plus' : 'lock'}" class="w-4 h-4"></i><span>Tambah UMKM</span>`;
-        }
-
-        if (btnSeni) {
-          btnSeni.disabled = false;
-          btnSeni.classList.toggle('opacity-60', !unlocked);
-          btnSeni.title = unlocked
-            ? 'Tambah jadwal penampil pentas seni'
-            : 'Klik untuk membuka akses admin dan tambah jadwal pentas seni';
-          btnSeni.innerHTML = `<i data-lucide="${unlocked ? 'plus' : 'lock'}" class="w-4 h-4"></i><span>Tambah Penampil Seni</span>`;
-        }
-
         if (lockIcon) {
           lockIcon.setAttribute('data-lucide', unlocked ? 'unlock' : 'lock');
         }
-
+        ['btnScanRetribusi', 'btnAddTenantUmkm', 'btnAddPenampilSeni'].forEach(id => {
+          const btn = document.getElementById(id);
+          if (!btn) return;
+          btn.classList.toggle('opacity-60', !unlocked);
+          const icon = btn.querySelector('svg, i');
+          if (icon) {
+            if (id === 'btnScanRetribusi') icon.setAttribute('data-lucide', unlocked ? 'scan-line' : 'lock');
+            else icon.setAttribute('data-lucide', unlocked ? 'plus' : 'lock');
+          }
+        });
         if (window.lucide) lucide.createIcons();
       }
 
       static renderDashboard() {
-        const sum = CalculationEngine.getSummary();
         const db = StorageService.getData();
+        const sum = CalculationEngine.getSummary();
 
-        document.getElementById('kpiTenantCount').textContent = `${sum.occupiedBooths} / ${sum.totalBooths}`;
-        document.getElementById('kpiOccupancyBadge').textContent = `${sum.occupancyPercent}% Terisi`;
-        document.getElementById('kpiLunasCount').textContent = `${sum.lunasCount} Lunas`;
-        document.getElementById('kpiOccupancyBar').style.width = `${sum.occupancyPercent}%`;
+        const tenantEl = document.getElementById('kpiTenantCount');
+        const occBadge = document.getElementById('kpiOccupancyBadge');
+        const lunasEl = document.getElementById('kpiLunasCount');
+        const occBar = document.getElementById('kpiOccupancyBar');
+        if (tenantEl) tenantEl.textContent = `${sum.totalUmkm} / ${sum.totalBooths}`;
+        if (occBadge) occBadge.textContent = `${sum.occupancyPct}% Terisi`;
+        if (lunasEl) lunasEl.textContent = `${sum.lunasCount} Lunas`;
+        if (occBar) occBar.style.width = `${sum.occupancyPct}%`;
 
-        // Live Stage Monitor: Pisahkan pengisi acara yang tanggalnya sudah terlewat (disable, jangan dihapus)
+        // Live Stage Monitor: pisahkan jadwal yang akan datang & yang sudah lewat (WIB)
         const todayWib = new Intl.DateTimeFormat('en-CA', {
           timeZone: 'Asia/Jakarta',
           year: 'numeric',
@@ -2468,23 +2391,28 @@
 
         const sortedSeni = [...db.seni]
           .sort((a, b) => (a.date || '').localeCompare(b.date || ''))
-          .map((item, idx) => ({
-            ...item,
-            orderNum: idx + 1,
-            isPast: Boolean(item.date && item.date < todayWib)
-          }));
+          .map((item, idx) => {
+            const itemDate = item.date || db.settings.eventDate || '';
+            return {
+              ...item,
+              orderNum: idx + 1,
+              isPast: Boolean(itemDate && itemDate < todayWib)
+            };
+          });
 
         const upcomingSeni = sortedSeni.filter(item => !item.isPast);
         const pastSeni = sortedSeni.filter(item => item.isPast);
-        const topPerformer = upcomingSeni[0] || null;
-        const liveNowEl = document.getElementById('liveNowContainer');
 
-        if (topPerformer) {
+        const liveNowEl = document.getElementById('liveNowContainer');
+        if (!liveNowEl) return;
+
+        if (upcomingSeni.length > 0) {
+          const topPerformer = upcomingSeni[0];
           const topDate = AppConfig.formatDateIndo(topPerformer.date || db.settings.eventDate);
           liveNowEl.innerHTML = `
-            <div class="flex items-center justify-between text-xs text-gold-300 mb-1">
-              <span class="font-semibold uppercase tracking-wider">Penampilan Berikutnya</span>
-              <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-gold-500/15 border border-gold-500/30 text-gold-300">#${String(topPerformer.orderNum).padStart(2, '0')} • ${topDate}</span>
+            <div class="flex items-start justify-between gap-2 mb-1.5">
+              <p class="text-[11px] text-gold-300 font-semibold uppercase tracking-wider">Penampilan Berikutnya</p>
+              <span class="px-2 py-0.5 rounded-lg bg-gold-500/15 border border-gold-500/35 text-gold-300 font-mono text-[11px] font-semibold shrink-0">#${String(topPerformer.orderNum).padStart(2, '0')} • ${topDate}</span>
             </div>
             <h4 class="font-serif text-lg font-bold text-white">${topPerformer.name}</h4>
             <p class="text-xs text-slate-300 mt-0.5">${topPerformer.genre}${topPerformer.coordinator ? ' • Koord: ' + topPerformer.coordinator : ''}${topPerformer.tech ? ' • Teknis: ' + topPerformer.tech : ''}</p>
@@ -3007,127 +2935,166 @@
         const db = StorageService.getData();
         const wb = XLSX.utils.book_new();
 
-        const umkmSheetData = db.umkm.map(u => ({
-          'ID Tenant': u.id,
+        const umkmRows = db.umkm.map(u => ({
           'No Lapak': u.booth,
           'Nama Usaha': u.name,
           'Pemilik': u.owner,
           'Kategori': u.category,
-          'Produk': u.product,
           'WhatsApp': u.phone,
-          'Biaya Registrasi (Rp)': Number(u.fee) || 0,
-          'Status Bayar': u.status
+          'Produk Utama': u.product,
+          'Biaya Registrasi': Number(u.fee) || 0,
+          'Status': u.status
         }));
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(umkmRows), 'UMKM');
 
-        const seniSheetData = db.seni.map((s, idx) => ({
+        const seniRows = db.seni.map((s, idx) => ({
           'No': idx + 1,
-          'ID Penampil': s.id,
           'Tanggal Pentas': AppConfig.formatDateIndo(s.date),
           'Nama Penampil': s.name,
           'Genre': s.genre,
-          'Nama Koordinator': s.coordinator || '-',
+          'Koordinator': s.coordinator,
           'WhatsApp': s.phone,
-          'Kebutuhan Teknis': s.tech || '-',
-          'Status': s.status
+          'Kebutuhan Teknis': s.tech
         }));
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(seniRows), 'Pentas Seni');
 
-        const finSheetData = db.finance.map(f => ({
-          'ID Transaksi': f.id,
+        const finRows = db.finance.map(f => ({
           'Tanggal': AppConfig.formatDateIndo(f.date),
           'Jenis': f.type,
-          'Kategori': f.category,
+          'Kategori': f.category || 'Operasional',
           'Uraian': f.desc,
-          'Nominal (Rp)': Number(f.amount) || 0
+          'Nominal': Number(f.amount) || 0
         }));
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(finRows), 'Keuangan');
 
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(umkmSheetData.length ? umkmSheetData : [{ Info: 'Belum ada data UMKM' }]), 'Bazar UMKM');
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(seniSheetData.length ? seniSheetData : [{ Info: 'Belum ada data Pentas Seni' }]), 'Pentas Seni');
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(finSheetData.length ? finSheetData : [{ Info: 'Belum ada data Kas Manual' }]), 'Buku Kas');
-
-        XLSX.writeFile(wb, `Laporan_LAWANG_WENGI_${db.settings.eventDate}.xlsx`);
+        XLSX.writeFile(wb, `LAPORAN_LAWANG_WENGI_${db.settings.eventDate || 'data'}.xlsx`);
         UIRenderer.showToast('Laporan Excel (.xlsx) berhasil diunduh.', 'success');
       }
 
-      static printPdfReport() {
+      static printPdfReport(startDate = '', endDate = '', place = 'Sumberlawang', treasurerName = '') {
         const db = StorageService.getData();
-        const sum = CalculationEngine.getSummary();
         const printArea = document.getElementById('printArea');
         if (!printArea) return;
 
+        // Gabungkan pemasukan otomatis biaya registrasi UMKM Lunas dengan transaksi kas manual
+        const autoBoothRows = db.umkm
+          .filter(u => u.status === 'Lunas' && Number(u.fee) > 0)
+          .map(u => ({
+            date: db.settings.eventDate,
+            category: 'Registrasi UMKM',
+            desc: `Biaya Registrasi Lapak #${u.booth} — ${u.name}`,
+            type: 'Pemasukan',
+            amount: Number(u.fee)
+          }));
+
+        const allTransactions = [...autoBoothRows, ...db.finance]
+          .filter(item => {
+            const d = String(item.date || '').trim();
+            if (startDate && d < startDate) return false;
+            if (endDate && d > endDate) return false;
+            return true;
+          })
+          .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+
+        const totalIncome = allTransactions
+          .filter(t => t.type === 'Pemasukan')
+          .reduce((acc, t) => acc + (Number(t.amount) || 0), 0);
+        const totalExpense = allTransactions
+          .filter(t => t.type === 'Pengeluaran')
+          .reduce((acc, t) => acc + (Number(t.amount) || 0), 0);
+        const netBalance = totalIncome - totalExpense;
+
+        const periodLabel = (startDate && endDate)
+          ? `${AppConfig.formatDateIndo(startDate)} s.d. ${AppConfig.formatDateIndo(endDate)}`
+          : 'Semua Tanggal';
+
+        const todayWibFormatted = new Intl.DateTimeFormat('id-ID', {
+          timeZone: 'Asia/Jakarta',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        }).format(new Date());
+
+        const logoSrc = db.settings.customLogo || document.getElementById('sidebarLogoImg')?.src || 'Logo Gerbang Malam LAWANG WENGI_2.png';
+        const treasurerDisplay = treasurerName.trim() ? treasurerName.trim() : '..........................................';
+
         printArea.innerHTML = `
-          <div style="border-bottom: 3px solid #B8860B; padding-bottom: 12px; margin-bottom: 20px; text-align: center;">
-            <h1 style="font-size: 22px; font-weight: bold; margin: 0;">${db.settings.eventName}</h1>
-            <p style="font-size: 13px; margin: 4px 0;">${db.settings.taglineLine1} — ${db.settings.taglineLine2}</p>
-            <p style="font-size: 12px; color: #475569;">Lokasi: ${db.settings.eventLocation} | Tanggal: ${AppConfig.formatDateIndo(db.settings.eventDate)}</p>
+          <div style="font-family: 'Plus Jakarta Sans', Arial, sans-serif; color: #0F172A; width: 100%;">
+            <!-- KOP SURAT RESMI LAWANG WENGI -->
+            <table class="print-no-border" style="width: 100%; border-bottom: 3px double #0F172A; padding-bottom: 10px; margin-bottom: 16px;">
+              <tr>
+                <td style="width: 90px; vertical-align: middle; text-align: left; padding: 0 12px 10px 0;">
+                  <img src="${logoSrc}" alt="Logo LAWANG WENGI" style="width: 78px; height: auto; object-fit: contain;" onerror="this.style.display='none'">
+                </td>
+                <td style="vertical-align: middle; text-align: center; padding: 0 0 10px 0;">
+                  <h1 style="font-family: 'Cinzel', Georgia, serif; font-size: 20px; font-weight: 800; margin: 0; letter-spacing: 0.5px; color: #0B1D3A;">${db.settings.eventName}</h1>
+                  <p style="font-size: 12px; font-weight: 600; margin: 3px 0; color: #334155;">${db.settings.taglineLine1} — ${db.settings.taglineLine2}</p>
+                  <p style="font-size: 11px; margin: 2px 0 0 0; color: #475569;">${db.settings.eventLocation}</p>
+                </td>
+                <td style="width: 90px;"></td>
+              </tr>
+            </table>
+
+            <!-- JUDUL LAPORAN & PERIODE -->
+            <div style="text-align: center; margin-bottom: 16px;">
+              <h2 style="font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; margin: 0;">REKAPITULASI LAPORAN KEUANGAN & TRANSAKSI</h2>
+              <p style="font-size: 11.5px; color: #334155; margin: 4px 0 0 0;">Periode Transaksi: <strong>${periodLabel}</strong></p>
+            </div>
+
+            <!-- RINGKASAN SALDO PERIODE -->
+            <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px;">
+              <thead>
+                <tr>
+                  <th style="width: 33.3%; text-align: center;">Total Pemasukan</th>
+                  <th style="width: 33.3%; text-align: center;">Total Pengeluaran</th>
+                  <th style="width: 33.4%; text-align: center;">Saldo Akhir Periode</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="text-align: center; font-weight: bold; color: #065F46;">${AppConfig.formatRupiah(totalIncome)}</td>
+                  <td style="text-align: center; font-weight: bold; color: #991B1B;">${AppConfig.formatRupiah(totalExpense)}</td>
+                  <td style="text-align: center; font-weight: bold; color: #0B1D3A;">${AppConfig.formatRupiah(netBalance)}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <!-- TABEL RINCIAN TRANSAKSI -->
+            <table style="width: 100%; border-collapse: collapse; margin-bottom: 28px;">
+              <thead>
+                <tr>
+                  <th style="width: 36px; text-align: center;">No</th>
+                  <th style="width: 85px; text-align: center;">Tanggal</th>
+                  <th style="text-align: left;">Uraian Transaksi</th>
+                  <th style="width: 95px; text-align: center;">Jenis Transaksi</th>
+                  <th style="width: 115px; text-align: right;">Nominal (Rp)</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${allTransactions.length > 0
+                  ? allTransactions.map((t, idx) => `
+                    <tr>
+                      <td style="text-align: center;">${idx + 1}</td>
+                      <td style="text-align: center; white-space: nowrap;">${AppConfig.formatDateIndo(t.date)}</td>
+                      <td style="text-align: left;">${t.desc}</td>
+                      <td style="text-align: center; font-weight: 600;">${t.type}</td>
+                      <td style="text-align: right; white-space: nowrap;">${t.type === 'Pemasukan' ? '+' : '-'} ${AppConfig.formatRupiah(t.amount)}</td>
+                    </tr>
+                  `).join('')
+                  : `<tr><td colspan="5" style="text-align: center; padding: 14px; color: #64748B;">Tidak ada data transaksi pada rentang tanggal yang dipilih.</td></tr>`
+                }
+              </tbody>
+            </table>
+
+            <!-- BLOK TANDA TANGAN -->
+            <div style="width: 100%; display: flex; justify-content: flex-end; margin-top: 24px; page-break-inside: avoid;">
+              <div style="width: 240px; text-align: center; font-size: 12px; line-height: 1.5;">
+                <p style="margin: 0;">${place || 'Sumberlawang'}, ${todayWibFormatted}</p>
+                <p style="margin: 2px 0 62px 0; font-weight: 700;">Bendahara,</p>
+                <p style="margin: 0; font-weight: 700; border-bottom: 1.5px solid #0F172A; display: inline-block; min-width: 190px; padding-bottom: 2px;">${treasurerDisplay}</p>
+              </div>
+            </div>
           </div>
-
-          <h3 style="font-size: 14px; font-weight: bold; margin-bottom: 8px;">1. Ringkasan Keuangan & Okupansi</h3>
-          <table style="margin-bottom: 20px;">
-            <tr>
-              <th>Okupansi Lapak</th>
-              <th>Pemasukan Biaya Registrasi Lunas</th>
-              <th>Total Pemasukan</th>
-              <th>Total Pengeluaran</th>
-              <th>Saldo Kas Bersih</th>
-            </tr>
-            <tr>
-              <td>${sum.occupiedBooths} / ${sum.totalBooths} (${sum.occupancyPercent}%)</td>
-              <td>${AppConfig.formatRupiah(sum.boothIncomeLunas)}</td>
-              <td>${AppConfig.formatRupiah(sum.totalIncome)}</td>
-              <td>${AppConfig.formatRupiah(sum.totalExpense)}</td>
-              <td><strong>${AppConfig.formatRupiah(sum.netBalance)}</strong></td>
-            </tr>
-          </table>
-
-          <h3 style="font-size: 14px; font-weight: bold; margin-bottom: 8px;">2. Daftar Tenant Bazar UMKM</h3>
-          <table style="margin-bottom: 20px;">
-            <thead>
-              <tr>
-                <th>Lapak</th>
-                <th>Nama Usaha</th>
-                <th>Pemilik</th>
-                <th>Kategori</th>
-                <th>Biaya Registrasi</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${db.umkm.map(u => `
-                <tr>
-                  <td>#${u.booth}</td>
-                  <td>${u.name}</td>
-                  <td>${u.owner}</td>
-                  <td>${u.category}</td>
-                  <td>${AppConfig.formatRupiah(u.fee)}</td>
-                  <td>${u.status}</td>
-                </tr>
-              `).join('') || '<tr><td colspan="6">Tidak ada data UMKM</td></tr>'}
-            </tbody>
-          </table>
-
-          <h3 style="font-size: 14px; font-weight: bold; margin-bottom: 8px;">3. Rincian Transaksi Kas Operasional</h3>
-          <table>
-            <thead>
-              <tr>
-                <th>Tanggal</th>
-                <th>Kategori</th>
-                <th>Uraian</th>
-                <th>Jenis</th>
-                <th>Nominal</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${db.finance.map(f => `
-                <tr>
-                  <td>${AppConfig.formatDateIndo(f.date)}</td>
-                  <td>${f.category}</td>
-                  <td>${f.desc}</td>
-                  <td>${f.type}</td>
-                  <td>${AppConfig.formatRupiah(f.amount)}</td>
-                </tr>
-              `).join('') || '<tr><td colspan="5">Tidak ada transaksi manual</td></tr>'}
-            </tbody>
-          </table>
         `;
 
         window.print();
@@ -3922,12 +3889,49 @@
         });
       }
 
-      // CRUD GALERI FOTO
-      static openGalleryModal() {
+      // FILTER & CETAK REKAP PDF (A4)
+      static openPdfFilterModal() {
         const db = StorageService.getData();
-        document.getElementById('formGallery').reset();
-        document.getElementById('galEventDate').value = db.settings.eventDate;
-        this.openModal('modalGallery');
+        const todayWib = new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Asia/Jakarta',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        }).format(new Date());
+
+        const allDates = [
+          ...db.finance.map(f => f.date).filter(Boolean),
+          ...(db.settings.eventDate ? [db.settings.eventDate] : [])
+        ].sort();
+
+        const startInput = document.getElementById('pdfStartDate');
+        const endInput = document.getElementById('pdfEndDate');
+        if (startInput) startInput.value = allDates[0] || todayWib;
+        if (endInput) endInput.value = allDates[allDates.length - 1] || todayWib;
+
+        this.openModal('modalPdfFilter');
+      }
+
+      static generateFilteredPdf(event) {
+        event.preventDefault();
+        const startDate = document.getElementById('pdfStartDate').value;
+        const endDate = document.getElementById('pdfEndDate').value;
+        const place = document.getElementById('pdfPlace').value.trim() || 'Sumberlawang';
+        const treasurerName = document.getElementById('pdfTreasurer').value.trim();
+
+        if (!startDate || !endDate) {
+          UIRenderer.showToast('Pilih tanggal mulai dan tanggal selesai terlebih dahulu.', 'error');
+          return;
+        }
+        if (startDate > endDate) {
+          UIRenderer.showToast('Tanggal mulai tidak boleh lebih besar dari tanggal selesai.', 'error');
+          return;
+        }
+
+        this.closeModal('modalPdfFilter');
+        setTimeout(() => {
+          ExportService.printPdfReport(startDate, endDate, place, treasurerName);
+        }, 200);
       }
 
       static async syncLocalPhotosToDrive() {
