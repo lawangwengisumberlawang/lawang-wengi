@@ -2022,6 +2022,25 @@
         return cleaned;
       }
 
+      static extractDriveFileId(url) {
+        if (!url || typeof url !== 'string') return '';
+        const matchIdParam = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+        if (matchIdParam) return matchIdParam[1];
+        const matchPath = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+        if (matchPath) return matchPath[1];
+        return '';
+      }
+
+      static getDisplayImageUrl(urlOrData, size = 'w1000') {
+        if (!urlOrData) return '';
+        if (urlOrData.startsWith('data:image/')) return urlOrData;
+        const fileId = this.extractDriveFileId(urlOrData);
+        if (fileId) {
+          return `https://drive.google.com/thumbnail?id=${fileId}&sz=${size}`;
+        }
+        return urlOrData;
+      }
+
       static generateId(prefix) {
         const now = new Date();
         const parts = new Intl.DateTimeFormat('en-GB', {
@@ -2942,17 +2961,23 @@
               <span class="text-xs text-slate-400">${folders[dateKey].length} Foto</span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-              ${folders[dateKey].map(photo => `
+              ${folders[dateKey].map(photo => {
+                const rawSrc = photo.imageUrl || photo.imageData || '';
+                const driveId = AppConfig.extractDriveFileId(rawSrc);
+                const imgSrc = AppConfig.getDisplayImageUrl(rawSrc, 'w800');
+                const fallbackSrc = driveId ? `https://lh3.googleusercontent.com/d/${driveId}=w800` : '';
+                return `
                 <div class="group rounded-xl overflow-hidden bg-midnight-950 border border-gold-500/25 flex flex-col">
-                  <div onclick="EventController.openLightbox('${photo.id}')" class="aspect-video overflow-hidden cursor-pointer bg-black">
-                    <img src="${photo.imageUrl || photo.imageData}" alt="${photo.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy">
+                  <div onclick="EventController.openLightbox('${photo.id}')" class="aspect-video overflow-hidden cursor-pointer bg-black flex items-center justify-center">
+                    <img src="${imgSrc}" data-fallback="${fallbackSrc}" referrerpolicy="no-referrer" alt="${photo.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy" onerror="if(this.dataset.fallback && !this.dataset.tried){this.dataset.tried='1';this.src=this.dataset.fallback;}">
                   </div>
                   <div class="p-3 flex items-center justify-between gap-2">
                     <p class="text-xs font-medium text-slate-200 truncate">${photo.title}</p>
                     <button type="button" onclick="EventController.deleteGallery('${photo.id}')" class="text-xs text-red-400 hover:text-red-300 shrink-0 font-semibold">Hapus</button>
                   </div>
                 </div>
-              `).join('')}
+              `;
+              }).join('')}
             </div>
           </div>
         `).join('');
@@ -4006,9 +4031,20 @@
         const db = StorageService.getData();
         const item = db.gallery.find(g => g.id === id);
         if (!item) return;
+        const rawSrc = item.imageUrl || item.imageData || '';
+        const driveId = AppConfig.extractDriveFileId(rawSrc);
+        const lbImg = document.getElementById('lightboxImg');
         document.getElementById('lightboxTitle').textContent = item.title;
         document.getElementById('lightboxDate').textContent = `Tanggal Pelaksanaan: ${AppConfig.formatDateIndo(item.eventDate)}`;
-        document.getElementById('lightboxImg').src = item.imageUrl || item.imageData;
+        lbImg.referrerPolicy = 'no-referrer';
+        lbImg.dataset.tried = '';
+        lbImg.onerror = () => {
+          if (driveId && !lbImg.dataset.tried) {
+            lbImg.dataset.tried = '1';
+            lbImg.src = `https://lh3.googleusercontent.com/d/${driveId}=w1600`;
+          }
+        };
+        lbImg.src = AppConfig.getDisplayImageUrl(rawSrc, 'w1600');
         this.openModal('modalLightbox');
       }
 
