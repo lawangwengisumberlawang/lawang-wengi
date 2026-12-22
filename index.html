@@ -867,11 +867,13 @@
     @media print {
       @page {
         size: A4 portrait;
-        margin: 14mm 14mm 16mm 14mm;
+        margin: 0;
       }
       body {
         background: #FFFFFF !important;
         color: #0F172A !important;
+        margin: 0 !important;
+        padding: 0 !important;
       }
       .starfield, .ambient-orb-1, .ambient-orb-2, #sidebarNav, #mobileBottomNav, #toastContainer, .no-print, [id^="modal"] {
         display: none !important;
@@ -890,6 +892,28 @@
         width: 100% !important;
         color: #000 !important;
         padding: 0 !important;
+        margin: 0 !important;
+      }
+      .print-page-header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        background: #FFFFFF;
+        z-index: 10;
+      }
+      .print-page-footer {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        background: #FFFFFF;
+        z-index: 10;
+      }
+      .print-content-body {
+        padding: 46mm 14mm 26mm 14mm;
       }
       .glass-card {
         background: #FFFFFF !important;
@@ -3014,80 +3038,102 @@
         const treasurerDisplay = treasurerName.trim() ? treasurerName.trim() : '..........................................';
 
         printArea.innerHTML = `
-          <div style="font-family: 'Plus Jakarta Sans', Arial, sans-serif; color: #0F172A; width: 100%;">
-            <!-- KOP SURAT RESMI LAWANG WENGI -->
-            <table class="print-no-border" style="width: 100%; border-bottom: 3px double #0F172A; padding-bottom: 10px; margin-bottom: 16px;">
-              <tr>
-                <td style="width: 90px; vertical-align: middle; text-align: left; padding: 0 12px 10px 0;">
-                  <img src="${logoSrc}" alt="Logo LAWANG WENGI" style="width: 78px; height: auto; object-fit: contain;" onerror="this.style.display='none'">
-                </td>
-                <td style="vertical-align: middle; text-align: center; padding: 0 0 10px 0;">
-                  <h1 style="font-family: 'Cinzel', Georgia, serif; font-size: 20px; font-weight: 800; margin: 0; letter-spacing: 0.5px; color: #0B1D3A;">${db.settings.eventName}</h1>
-                  <p style="font-size: 12px; font-weight: 600; margin: 3px 0; color: #334155;">${db.settings.taglineLine1} — ${db.settings.taglineLine2}</p>
-                  <p style="font-size: 11px; margin: 2px 0 0 0; color: #475569;">${db.settings.eventLocation}</p>
-                </td>
-                <td style="width: 90px;"></td>
-              </tr>
-            </table>
+          <div style="font-family: 'Plus Jakarta Sans', Arial, sans-serif; color: #0F172A; width: 100%; -webkit-print-color-adjust: exact; print-color-adjust: exact;">
+            <!-- HEADER RESMI FULL-BLEED (MENEMPEL TEPI ATAS KERTAS A4) -->
+            <div class="print-page-header" style="-webkit-print-color-adjust: exact; print-color-adjust: exact;">
+              <svg viewBox="0 0 800 58" width="100%" height="auto" preserveAspectRatio="none" style="display: block; width: 100%; height: 48px; margin-bottom: 8px;">
+                <rect x="0" y="0" width="800" height="19" fill="#262626" />
+                <rect x="0" y="19" width="800" height="22" fill="#1B1B1B" />
+                <polygon points="0,19 242,19 194,43 0,43" fill="#F7941D" />
+                <polygon points="242,19 372,19 298,58 0,58 0,43 194,43" fill="#F26522" />
+                <polygon points="300,58 340,41 348,41 312,58" fill="#D1D5DB" />
+              </svg>
 
-            <!-- JUDUL LAPORAN & PERIODE -->
-            <div style="text-align: center; margin-bottom: 16px;">
-              <h2 style="font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; margin: 0;">REKAPITULASI LAPORAN KEUANGAN & TRANSAKSI</h2>
-              <p style="font-size: 11.5px; color: #334155; margin: 4px 0 0 0;">Periode Transaksi: <strong>${periodLabel}</strong></p>
+              <table class="print-no-border" style="width: 100%; border-collapse: collapse; border-bottom: 1px dashed #94A3B8;">
+                <tr>
+                  <td style="vertical-align: middle; text-align: right; padding: 2px 14px 10px 14mm;">
+                    <h1 style="font-family: 'Plus Jakarta Sans', Arial, sans-serif; font-size: 26px; font-weight: 800; margin: 0 0 3px 0; letter-spacing: 0.5px; color: #F26522; line-height: 1.1;">LAWANG WENGI</h1>
+                    <p style="font-size: 10.5px; font-weight: 700; margin: 0 0 2px 0; color: #4B5563; letter-spacing: 0.3px;">SIJI PANGGONAN &ndash; AKEH GAGASAN &ndash; MBANGUN SUMBERLAWANG</p>
+                    <p style="font-size: 10.5px; margin: 0; color: #1E293B;">Jl. Solo &ndash; Purwodadi KM. 29 Sumberlawang, Sragen, 57272</p>
+                  </td>
+                  <td style="width: 106px; vertical-align: middle; text-align: right; padding: 0 14mm 8px 0;">
+                    <img src="${logoSrc}" alt="Logo LAWANG WENGI" style="width: 84px; height: auto; object-fit: contain;" onerror="this.style.display='none'">
+                  </td>
+                </tr>
+              </table>
             </div>
 
-            <!-- RINGKASAN SALDO PERIODE -->
-            <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px;">
-              <thead>
-                <tr>
-                  <th style="width: 33.3%; text-align: center;">Total Pemasukan</th>
-                  <th style="width: 33.3%; text-align: center;">Total Pengeluaran</th>
-                  <th style="width: 33.4%; text-align: center;">Saldo Akhir Periode</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td style="text-align: center; font-weight: bold; color: #065F46;">${AppConfig.formatRupiah(totalIncome)}</td>
-                  <td style="text-align: center; font-weight: bold; color: #991B1B;">${AppConfig.formatRupiah(totalExpense)}</td>
-                  <td style="text-align: center; font-weight: bold; color: #0B1D3A;">${AppConfig.formatRupiah(netBalance)}</td>
-                </tr>
-              </tbody>
-            </table>
-
-            <!-- TABEL RINCIAN TRANSAKSI -->
-            <table style="width: 100%; border-collapse: collapse; margin-bottom: 28px;">
-              <thead>
-                <tr>
-                  <th style="width: 36px; text-align: center;">No</th>
-                  <th style="width: 85px; text-align: center;">Tanggal</th>
-                  <th style="text-align: left;">Uraian Transaksi</th>
-                  <th style="width: 95px; text-align: center;">Jenis Transaksi</th>
-                  <th style="width: 115px; text-align: right;">Nominal (Rp)</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${allTransactions.length > 0
-                  ? allTransactions.map((t, idx) => `
-                    <tr>
-                      <td style="text-align: center;">${idx + 1}</td>
-                      <td style="text-align: center; white-space: nowrap;">${AppConfig.formatDateIndo(t.date)}</td>
-                      <td style="text-align: left;">${t.desc}</td>
-                      <td style="text-align: center; font-weight: 600;">${t.type}</td>
-                      <td style="text-align: right; white-space: nowrap;">${t.type === 'Pemasukan' ? '+' : '-'} ${AppConfig.formatRupiah(t.amount)}</td>
-                    </tr>
-                  `).join('')
-                  : `<tr><td colspan="5" style="text-align: center; padding: 14px; color: #64748B;">Tidak ada data transaksi pada rentang tanggal yang dipilih.</td></tr>`
-                }
-              </tbody>
-            </table>
-
-            <!-- BLOK TANDA TANGAN -->
-            <div style="width: 100%; display: flex; justify-content: flex-end; margin-top: 24px; page-break-inside: avoid;">
-              <div style="width: 240px; text-align: center; font-size: 12px; line-height: 1.5;">
-                <p style="margin: 0;">${place || 'Sumberlawang'}, ${todayWibFormatted}</p>
-                <p style="margin: 2px 0 62px 0; font-weight: 700;">Bendahara,</p>
-                <p style="margin: 0; font-weight: 700; border-bottom: 1.5px solid #0F172A; display: inline-block; min-width: 190px; padding-bottom: 2px;">${treasurerDisplay}</p>
+            <!-- ISI UTAMA LAPORAN -->
+            <div class="print-content-body">
+              <!-- JUDUL LAPORAN & PERIODE -->
+              <div style="text-align: center; margin-bottom: 16px;">
+                <h2 style="font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; margin: 0;">REKAPITULASI LAPORAN KEUANGAN & TRANSAKSI</h2>
+                <p style="font-size: 11.5px; color: #334155; margin: 4px 0 0 0;">Periode Transaksi: <strong>${periodLabel}</strong></p>
               </div>
+
+              <!-- RINGKASAN SALDO PERIODE -->
+              <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px;">
+                <thead>
+                  <tr>
+                    <th style="width: 33.3%; text-align: center;">Total Pemasukan</th>
+                    <th style="width: 33.3%; text-align: center;">Total Pengeluaran</th>
+                    <th style="width: 33.4%; text-align: center;">Saldo Akhir Periode</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style="text-align: center; font-weight: bold; color: #065F46;">${AppConfig.formatRupiah(totalIncome)}</td>
+                    <td style="text-align: center; font-weight: bold; color: #991B1B;">${AppConfig.formatRupiah(totalExpense)}</td>
+                    <td style="text-align: center; font-weight: bold; color: #0B1D3A;">${AppConfig.formatRupiah(netBalance)}</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <!-- TABEL RINCIAN TRANSAKSI -->
+              <table style="width: 100%; border-collapse: collapse; margin-bottom: 28px;">
+                <thead>
+                  <tr>
+                    <th style="width: 36px; text-align: center;">No</th>
+                    <th style="width: 85px; text-align: center;">Tanggal</th>
+                    <th style="text-align: left;">Uraian Transaksi</th>
+                    <th style="width: 95px; text-align: center;">Jenis Transaksi</th>
+                    <th style="width: 115px; text-align: right;">Nominal (Rp)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${allTransactions.length > 0
+                    ? allTransactions.map((t, idx) => `
+                      <tr>
+                        <td style="text-align: center;">${idx + 1}</td>
+                        <td style="text-align: center; white-space: nowrap;">${AppConfig.formatDateIndo(t.date)}</td>
+                        <td style="text-align: left;">${t.desc}</td>
+                        <td style="text-align: center; font-weight: 600;">${t.type}</td>
+                        <td style="text-align: right; white-space: nowrap;">${t.type === 'Pemasukan' ? '+' : '-'} ${AppConfig.formatRupiah(t.amount)}</td>
+                      </tr>
+                    `).join('')
+                    : `<tr><td colspan="5" style="text-align: center; padding: 14px; color: #64748B;">Tidak ada data transaksi pada rentang tanggal yang dipilih.</td></tr>`
+                  }
+                </tbody>
+              </table>
+
+              <!-- BLOK TANDA TANGAN -->
+              <div style="width: 100%; display: flex; justify-content: flex-end; margin-top: 24px; page-break-inside: avoid;">
+                <div style="width: 240px; text-align: center; font-size: 12px; line-height: 1.5;">
+                  <p style="margin: 0;">${place || 'Sumberlawang'}, ${todayWibFormatted}</p>
+                  <p style="margin: 2px 0 62px 0; font-weight: 700;">Bendahara,</p>
+                  <p style="margin: 0; font-weight: 700; border-bottom: 1.5px solid #0F172A; display: inline-block; min-width: 190px; padding-bottom: 2px;">${treasurerDisplay}</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- FOOTER RESMI FULL-BLEED (MENEMPEL TEPI BAWAH KERTAS A4) -->
+            <div class="print-page-footer" style="-webkit-print-color-adjust: exact; print-color-adjust: exact;">
+              <div style="border-top: 1px dashed #94A3B8; height: 14px;"></div>
+              <svg viewBox="0 0 800 50" width="100%" height="auto" preserveAspectRatio="none" style="display: block; width: 100%; height: 42px;">
+                <rect x="0" y="18" width="800" height="32" fill="#1B1B1B" />
+                <polygon points="430,50 500,0 800,0 800,50" fill="#F26522" />
+                <polygon points="560,50 610,16 800,16 800,50" fill="#F7941D" />
+              </svg>
             </div>
           </div>
         `;
