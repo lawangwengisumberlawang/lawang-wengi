@@ -2174,29 +2174,6 @@
         }
       }
 
-      static async pushToGas(data) {
-        if (!this.isGasConfigured()) return;
-        try {
-          const payload = {
-            action: 'syncAll',
-            data: {
-              settings: data.settings,
-              umkm: data.umkm,
-              seni: data.seni,
-              finance: data.finance
-            }
-          };
-          await fetch(GAS_WEBAPP_URL, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-        } catch (err) {
-          console.warn('Gagal mengirim pembaruan ke GAS:', err);
-        }
-      }
-
       static backupJson() {
         const data = this.getData();
         const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
