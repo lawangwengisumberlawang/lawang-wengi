@@ -867,7 +867,7 @@
     @media print {
       @page {
         size: A4 portrait;
-        margin: 0;
+        margin: 3cm 2cm 2cm 3cm;
       }
       body {
         background: #FFFFFF !important;
@@ -925,25 +925,13 @@
         margin: 0 !important;
       }
       .print-page-header {
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        width: 100%;
-        background: #FFFFFF;
-        z-index: 10;
+        display: none !important;
       }
       .print-page-footer {
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        width: 100%;
-        background: #FFFFFF;
-        z-index: 10;
+        display: none !important;
       }
       .print-content-body {
-        padding: 48mm 2cm 2cm 3cm !important;
+        padding: 0 !important;
       }
       .glass-card {
         background: #FFFFFF !important;
@@ -3097,29 +3085,19 @@
 
         printArea.innerHTML = `
           <div style="font-family: 'Plus Jakarta Sans', Arial, sans-serif; color: #0F172A; width: 100%; -webkit-print-color-adjust: exact; print-color-adjust: exact;">
-            <!-- HEADER RESMI FULL-BLEED (MENEMPEL TEPI ATAS KERTAS A4) -->
-            <div class="print-page-header" style="-webkit-print-color-adjust: exact; print-color-adjust: exact;">
-              <svg viewBox="0 0 800 58" width="100%" height="auto" preserveAspectRatio="none" style="display: block; width: 100%; height: 48px; margin-bottom: 8px;">
-                <rect x="0" y="0" width="800" height="19" fill="#262626" />
-                <rect x="0" y="19" width="800" height="22" fill="#1B1B1B" />
-                <polygon points="0,19 242,19 194,43 0,43" fill="#F7941D" />
-                <polygon points="242,19 372,19 298,58 0,58 0,43 194,43" fill="#F26522" />
-                <polygon points="300,58 340,41 348,41 312,58" fill="#D1D5DB" />
-              </svg>
-
-              <table class="print-no-border" style="width: 100%; border-collapse: collapse;">
-                <tr>
-                  <td style="vertical-align: middle; text-align: right; padding: 2px 14px 10px 14mm;">
-                    <h1 style="font-family: 'Plus Jakarta Sans', Arial, sans-serif; font-size: 26px; font-weight: 800; margin: 0 0 3px 0; letter-spacing: 0.5px; color: #F26522; line-height: 1.1;">LAWANG WENGI</h1>
-                    <p style="font-size: 10.5px; font-weight: 700; margin: 0 0 2px 0; color: #4B5563; letter-spacing: 0.3px;">SIJI PANGGONAN &ndash; AKEH GAGASAN &ndash; MBANGUN SUMBERLAWANG</p>
-                    <p style="font-size: 10.5px; margin: 0; color: #1E293B;">Jl. Solo &ndash; Purwodadi KM. 29 Sumberlawang, Sragen, 57272</p>
-                  </td>
-                  <td style="width: 106px; vertical-align: middle; text-align: right; padding: 0 14mm 8px 0;">
-                    <img src="${logoSrc}" alt="Logo LAWANG WENGI" style="width: 84px; height: auto; object-fit: contain;" onerror="this.style.display='none'">
-                  </td>
-                </tr>
-              </table>
-            </div>
+            <!-- KOP SURAT RESMI (LOGO SEBELAH KIRI, TANPA GAMBAR HEADER/FOOTER) -->
+            <table class="print-no-border" style="width: 100%; border-collapse: collapse; border-bottom: 3px double #0F172A; margin-bottom: 18px; padding-bottom: 10px;">
+              <tr>
+                <td style="width: 96px; vertical-align: middle; text-align: left; padding: 0 12px 10px 0;">
+                  <img src="${logoSrc}" alt="Logo LAWANG WENGI" style="width: 82px; height: auto; object-fit: contain;" onerror="this.style.display='none'">
+                </td>
+                <td style="vertical-align: middle; text-align: center; padding: 0 8px 10px 0;">
+                  <h1 style="font-family: 'Cinzel', Georgia, serif; font-size: 22px; font-weight: 800; margin: 0 0 3px 0; letter-spacing: 1px; color: #0B1D3A; line-height: 1.15;">LAWANG WENGI</h1>
+                  <p style="font-size: 11px; font-weight: 700; margin: 0 0 3px 0; color: #334155; letter-spacing: 0.3px;">Siji Panggonan - Akeh Gagasan - Mbangun Sumberlawang</p>
+                  <p style="font-size: 10.5px; margin: 0; color: #475569;">Jl. Solo &ndash; Purwodadi KM. 29 Sumberlawang, Sragen, 57272</p>
+                </td>
+              </tr>
+            </table>
 
             <!-- ISI UTAMA LAPORAN -->
             <div class="print-content-body">
@@ -3193,15 +3171,6 @@
                   <p style="margin: 0; font-weight: 700; border-bottom: 1.5px solid #0F172A; display: inline-block; min-width: 190px; padding-bottom: 2px;">${treasurerDisplay}</p>
                 </div>
               </div>
-            </div>
-
-            <!-- FOOTER RESMI FULL-BLEED (MENEMPEL TEPI BAWAH KERTAS A4) -->
-            <div class="print-page-footer" style="-webkit-print-color-adjust: exact; print-color-adjust: exact;">
-              <svg viewBox="0 0 800 50" width="100%" height="auto" preserveAspectRatio="none" style="display: block; width: 100%; height: 42px;">
-                <rect x="0" y="18" width="800" height="32" fill="#1B1B1B" />
-                <polygon points="430,50 500,0 800,0 800,50" fill="#F26522" />
-                <polygon points="560,50 610,16 800,16 800,50" fill="#F7941D" />
-              </svg>
             </div>
           </div>
         `;
