@@ -2102,7 +2102,9 @@
               umkm: json.data.umkm || current.umkm,
               seni: json.data.seni || current.seni,
               finance: json.data.finance || current.finance,
-              gallery: current.gallery
+              gallery: Array.isArray(json.data.gallery) && json.data.gallery.length > 0
+                ? json.data.gallery
+                : current.gallery
             };
             this.saveData(merged, false);
             UIRenderer.refreshAll();
@@ -2110,6 +2112,65 @@
           }
         } catch (err) {
           console.warn('Mode lokal aktif (sinkronisasi GAS dilewati):', err);
+        }
+      }
+
+      static async pushToGas(data) {
+        if (!this.isGasConfigured()) return;
+        try {
+          // Hanya kirim link foto (tanpa base64) agar sinkronisasi ke Google Sheets tetap ringan
+          const lightweightGallery = (data.gallery || []).map(g => ({
+            id: g.id,
+            eventDate: g.eventDate,
+            title: g.title,
+            imageUrl: g.imageUrl || (g.imageData && /^https?:\/\//.test(g.imageData) ? g.imageData : '')
+          })).filter(g => g.imageUrl);
+
+          const payload = {
+            action: 'syncAll',
+            data: {
+              settings: data.settings,
+              umkm: data.umkm,
+              seni: data.seni,
+              finance: data.finance,
+              gallery: lightweightGallery
+            }
+          };
+          await fetch(GAS_WEBAPP_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+        } catch (err) {
+          console.warn('Gagal mengirim pembaruan ke GAS:', err);
+        }
+      }
+
+      static async uploadPhotoToDrive(eventDate, title, base64Data, mimeType = 'image/jpeg') {
+        if (!this.isGasConfigured()) return null;
+        try {
+          const payload = {
+            action: 'uploadPhoto',
+            id: AppConfig.generateId('LW-IMG'),
+            eventDate,
+            title,
+            mimeType,
+            base64Data
+          };
+          const res = await fetch(GAS_WEBAPP_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+          const json = await res.json();
+          if (json && json.status === 'success' && json.data) {
+            return json.data;
+          }
+          return null;
+        } catch (err) {
+          console.warn('Gagal upload foto ke Google Drive, menggunakan penyimpanan lokal:', err);
+          return null;
         }
       }
 
@@ -2888,7 +2949,7 @@
               ${folders[dateKey].map(photo => `
                 <div class="group rounded-xl overflow-hidden bg-midnight-950 border border-gold-500/25 flex flex-col">
                   <div onclick="EventController.openLightbox('${photo.id}')" class="aspect-video overflow-hidden cursor-pointer bg-black">
-                    <img src="${photo.imageData}" alt="${photo.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                    <img src="${photo.imageUrl || photo.imageData}" alt="${photo.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy">
                   </div>
                   <div class="p-3 flex items-center justify-between gap-2">
                     <p class="text-xs font-medium text-slate-200 truncate">${photo.title}</p>
@@ -3857,30 +3918,50 @@
 
         if (!file || !title || !eventDate) return;
 
+        UIRenderer.showToast('Mengompres & mengunggah foto...', 'success');
+
         const reader = new FileReader();
         reader.onload = (e) => {
           const img = new Image();
-          img.onload = () => {
+          img.onload = async () => {
             const canvas = document.createElement('canvas');
-            const maxW = 900;
+            const maxW = 1080;
             const scale = img.width > maxW ? maxW / img.width : 1;
             canvas.width = img.width * scale;
             canvas.height = img.height * scale;
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            const compressedData = canvas.toDataURL('image/jpeg', 0.78);
+            const compressedData = canvas.toDataURL('image/jpeg', 0.8);
 
+            // Coba unggah ke Google Drive melalui GAS agar Sheets hanya menyimpan link
+            const driveResult = await StorageService.uploadPhotoToDrive(eventDate, title, compressedData, 'image/jpeg');
             const db = StorageService.getData();
-            db.gallery.push({
-              id: AppConfig.generateId('LW-IMG'),
-              eventDate,
-              title,
-              imageData: compressedData
-            });
-            StorageService.saveData(db, false);
-            this.closeModal('modalGallery');
-            UIRenderer.renderGalleryGrid();
-            UIRenderer.showToast('Foto berhasil ditambahkan ke folder galeri.', 'success');
+
+            if (driveResult && driveResult.imageUrl) {
+              db.gallery.push({
+                id: driveResult.id || AppConfig.generateId('LW-IMG'),
+                eventDate,
+                title,
+                imageUrl: driveResult.imageUrl,
+                imageData: ''
+              });
+              StorageService.saveData(db, true);
+              this.closeModal('modalGallery');
+              UIRenderer.renderGalleryGrid();
+              UIRenderer.showToast('Foto tersimpan di Google Drive & link masuk ke Google Sheets.', 'success');
+            } else {
+              // Fallback penyimpanan lokal jika offline / GAS belum diperbarui
+              db.gallery.push({
+                id: AppConfig.generateId('LW-IMG'),
+                eventDate,
+                title,
+                imageData: compressedData
+              });
+              StorageService.saveData(db, false);
+              this.closeModal('modalGallery');
+              UIRenderer.renderGalleryGrid();
+              UIRenderer.showToast('Foto disimpan lokal (update Code.gs di GAS agar masuk ke Drive).', 'success');
+            }
           };
           img.src = e.target.result;
         };
@@ -3893,7 +3974,7 @@
         if (!item) return;
         document.getElementById('lightboxTitle').textContent = item.title;
         document.getElementById('lightboxDate').textContent = `Tanggal Pelaksanaan: ${AppConfig.formatDateIndo(item.eventDate)}`;
-        document.getElementById('lightboxImg').src = item.imageData;
+        document.getElementById('lightboxImg').src = item.imageUrl || item.imageData;
         this.openModal('modalLightbox');
       }
 
@@ -3901,7 +3982,7 @@
         this.openConfirm('Hapus Foto Dokumentasi?', 'Foto ini akan dihapus dari galeri.', () => {
           const db = StorageService.getData();
           db.gallery = db.gallery.filter(g => g.id !== id);
-          StorageService.saveData(db, false);
+          StorageService.saveData(db, true);
           UIRenderer.renderGalleryGrid();
           UIRenderer.showToast('Foto dokumentasi dihapus.', 'success');
         });
