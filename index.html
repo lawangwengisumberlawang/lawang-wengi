@@ -3035,8 +3035,17 @@
         const printArea = document.getElementById('printArea');
         if (!printArea) return;
 
-        // Hanya tampilkan transaksi keuangan manual (tanpa registrasi UMKM otomatis)
-        const allTransactions = [...db.finance]
+        // Gabungkan biaya registrasi pelapak UMKM berstatus Lunas dengan transaksi keuangan manual
+        const autoBoothRows = db.umkm
+          .filter(u => u.status === 'Lunas' && Number(u.fee) > 0)
+          .map(u => ({
+            date: db.settings.eventDate,
+            desc: `Biaya Registrasi Lapak #${u.booth} — ${u.name}`,
+            type: 'Pemasukan',
+            amount: Number(u.fee)
+          }));
+
+        const allTransactions = [...autoBoothRows, ...db.finance]
           .filter(item => {
             const d = String(item.date || '').trim();
             if (startDate && d < startDate) return false;
