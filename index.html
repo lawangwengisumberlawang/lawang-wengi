@@ -474,6 +474,21 @@
     /* ==========================================================================
        SIMULASI & RESPONSIVITAS TAMPILAN MODE HP (MOBILE FRIENDLY)
        ========================================================================== */
+    header {
+      position: fixed !important;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+    }
+    @media (min-width: 1024px) {
+      header {
+        left: 18rem; /* Menyesuaikan lebar sidebar desktop (lg:w-72) */
+      }
+    }
+    #mainWrapper > main {
+      padding-top: 5.5rem !important;
+    }
     body.force-mobile-view {
       width: 100%;
       max-width: 420px;
@@ -541,6 +556,13 @@
       overflow-x: hidden;
     }
     body.force-mobile-view header {
+      left: 50% !important;
+      right: auto !important;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 420px;
+      border-top-left-radius: 26px;
+      border-top-right-radius: 26px;
       padding-left: 0.75rem !important;
       padding-right: 0.75rem !important;
       padding-top: 0.625rem !important;
@@ -2069,7 +2091,7 @@
      */
     class AppConfig {
       static STORAGE_KEY = 'LAWANG_WENGI_DB_V1';
-      static GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzGZnR85Vj-DEX_Hs4cgBBblQtCJMF5bQMetGdyHNcnJZUuDK2uzMFt5S0bERuAf11F/exec';
+      static GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbx_DEFAULT_PLACEHOLDER/exec';
 
       static formatRupiah(num) {
         const val = Number(num) || 0;
@@ -3177,6 +3199,10 @@
                   <p style="margin: 2px 0 62px 0; font-weight: 700;">Bendahara,</p>
                   <p style="margin: 0; font-weight: 700; border-bottom: 1.5px solid #0F172A; display: inline-block; min-width: 190px; padding-bottom: 2px;">${treasurerDisplay}</p>
                 </div>
+              </div>
+
+              <div style="margin-top: 32px; text-align: center; font-size: 10px; color: #64748B;">
+                by@kebek - 081329010779
               </div>
             </div>
           </div>
