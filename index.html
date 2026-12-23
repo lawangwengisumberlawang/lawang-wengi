@@ -1003,7 +1003,7 @@
       <!-- Header Brand & Logo Utuh LAWANG WENGI -->
       <div class="px-4 pt-5 pb-4 border-b border-gold-500/25 flex flex-col items-center text-center bg-gradient-to-b from-gold-500/[0.06] to-transparent">
         <div class="w-full max-w-[215px] flex items-center justify-center logo-float-3d">
-          <img id="sidebarLogoImg" src="Logo Gerbang Malam LAWANG WENGI_2.png" alt="Logo LAWANG WENGI" class="w-full h-auto object-contain" onload="this.classList.remove('hidden'); document.getElementById('sidebarLogoSvg').classList.add('hidden');" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src='Logo Gerbang Malam LAWANG WENGI.png';}else{this.classList.add('hidden');document.getElementById('sidebarLogoSvg').classList.remove('hidden');}" />
+          <img id="sidebarLogoImg" src="Logo Gerbang Malam LAWANG WENGI.png" alt="Logo LAWANG WENGI" class="w-full h-auto object-contain" onload="this.classList.remove('hidden'); document.getElementById('sidebarLogoSvg').classList.add('hidden');" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src='Logo Gerbang Malam LAWANG WENGI_2.png';}else{this.classList.add('hidden');document.getElementById('sidebarLogoSvg').classList.remove('hidden');}" />
           <!-- Fallback Vektor Presisi Rasio 3:2 -->
           <svg id="sidebarLogoSvg" viewBox="0 0 360 250" class="w-full h-auto hidden">
             <defs>
@@ -1118,7 +1118,7 @@
         <div class="flex items-center gap-3">
           <!-- Logo Mobile -->
           <div id="mobileLogoWrap" class="lg:hidden w-24 flex items-center justify-center shrink-0">
-            <img id="mobileLogoImg" src="Logo Gerbang Malam LAWANG WENGI_2.png" alt="Logo LAWANG WENGI" class="w-full h-auto object-contain drop-shadow-[0_4px_10px_rgba(212,175,55,0.4)]" onload="this.classList.remove('hidden'); document.getElementById('mobileLogoSvg').classList.add('hidden');" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src='Logo Gerbang Malam LAWANG WENGI.png';}else{this.classList.add('hidden');document.getElementById('mobileLogoSvg').classList.remove('hidden');}" />
+            <img id="mobileLogoImg" src="Logo Gerbang Malam LAWANG WENGI.png" alt="Logo LAWANG WENGI" class="w-full h-auto object-contain drop-shadow-[0_4px_10px_rgba(212,175,55,0.4)]" onload="this.classList.remove('hidden'); document.getElementById('mobileLogoSvg').classList.add('hidden');" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src='Logo Gerbang Malam LAWANG WENGI_2.png';}else{this.classList.add('hidden');document.getElementById('mobileLogoSvg').classList.remove('hidden');}" />
             <svg id="mobileLogoSvg" viewBox="0 0 360 250" class="w-full h-auto hidden">
               <path d="M126 125 L126 70 C126 38, 180 10, 180 10 C180 10, 234 38, 234 70 L234 125 Z" fill="#D4AF37"/>
               <path d="M143 125 L143 75 C143 53, 180 34, 180 34 C180 34, 217 53, 217 75 L217 125 Z" fill="#081A38"/>
@@ -1132,8 +1132,11 @@
           </div>
           <div>
             <h2 id="pageHeaderTitle" class="font-serif text-lg sm:text-xl font-bold text-gold-gradient tracking-wide">Dashboard Eksekutif</h2>
+          </div>
+        </div>
+
         <!-- Quick Actions Header: Mode Gelap/Terang, Refresh & Mode HP/Komputer (Icon Only 3D Keycap) -->
-        <div class="flex items-center gap-2.5">
+        <div class="flex items-center gap-2.5 ml-auto shrink-0">
           <!-- Tombol Refresh / Sinkron Server -->
           <button type="button" id="btnRefreshHeader" onclick="StorageService.pullFromGas(true)" title="Refresh / Sinkron Data Server" aria-label="Refresh / Sinkron Data Server" class="icon-keycap-3d header-icon-btn w-10 h-10 rounded-xl text-gold-300">
             <i id="refreshHeaderIcon" data-lucide="refresh-cw" class="w-4 h-4"></i>
@@ -1995,7 +1998,7 @@
         </button>
       </div>
       <div class="w-32 mx-auto">
-        <img id="epassLogoImg" src="Logo Gerbang Malam LAWANG WENGI_2.png" alt="Logo LAWANG WENGI" class="w-full h-auto object-contain">
+        <img id="epassLogoImg" src="Logo Gerbang Malam LAWANG WENGI.png" alt="Logo LAWANG WENGI" class="w-full h-auto object-contain">
       </div>
       <div>
         <span id="epassBadgeType" class="px-3.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-900 border border-amber-500/50">E-PASS TENANT UMKM</span>
@@ -3113,7 +3116,7 @@
           year: 'numeric'
         }).format(new Date());
 
-        const logoSrc = db.settings.customLogo || document.getElementById('sidebarLogoImg')?.src || 'Logo Gerbang Malam LAWANG WENGI_2.png';
+        const logoSrc = db.settings.customLogo || document.getElementById('sidebarLogoImg')?.src || 'Logo Gerbang Malam LAWANG WENGI.png';
         const treasurerDisplay = treasurerName.trim() ? treasurerName.trim() : '..........................................';
 
         // Hitung saldo berjalan (Debit = Pemasukan, Kredit = Pengeluaran)
@@ -3847,7 +3850,7 @@
         StorageService.saveData(db, false);
         ['sidebarLogoImg', 'mobileLogoImg', 'epassLogoImg'].forEach(id => {
           const img = document.getElementById(id);
-          if (img) img.src = 'Logo Gerbang Malam LAWANG WENGI_2.png';
+          if (img) img.src = 'Logo Gerbang Malam LAWANG WENGI.png';
         });
         UIRenderer.showToast('Logo dikembalikan ke default.', 'success');
       }
