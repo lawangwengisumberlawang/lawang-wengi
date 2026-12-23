@@ -1123,12 +1123,13 @@
           </div>
           <div>
             <h2 id="pageHeaderTitle" class="font-serif text-lg sm:text-xl font-bold text-gold-gradient tracking-wide">Dashboard Eksekutif</h2>
-            <p id="pageHeaderSubtitle" class="text-xs text-slate-400 hidden sm:block">Ringkasan operasional bazar UMKM, jadwal panggung, dan arus kas kegiatan</p>
-          </div>
-        </div>
-
-        <!-- Quick Actions Header: Mode Gelap/Terang & Mode HP/Komputer (Icon Only 3D Keycap) -->
+        <!-- Quick Actions Header: Mode Gelap/Terang, Refresh & Mode HP/Komputer (Icon Only 3D Keycap) -->
         <div class="flex items-center gap-2.5">
+          <!-- Tombol Refresh / Sinkron Server -->
+          <button type="button" id="btnRefreshHeader" onclick="StorageService.pullFromGas(true)" title="Refresh / Sinkron Data Server" aria-label="Refresh / Sinkron Data Server" class="icon-keycap-3d header-icon-btn w-10 h-10 rounded-xl text-gold-300">
+            <i id="refreshHeaderIcon" data-lucide="refresh-cw" class="w-4 h-4"></i>
+          </button>
+
           <!-- Tombol Pengalih Mode Gelap / Terang -->
           <button type="button" id="btnToggleTheme" onclick="EventController.toggleTheme()" title="Ganti Mode Gelap / Terang" aria-label="Ganti Mode Gelap / Terang" class="icon-keycap-3d header-icon-btn w-10 h-10 rounded-xl text-gold-300">
             <i id="themeIcon" data-lucide="sun" class="w-4 h-4"></i>
@@ -1659,9 +1660,9 @@
       </main>
 
       <!-- FOOTER -->
-      <footer class="px-4 sm:px-8 py-5 border-t border-gold-500/15 text-center text-xs text-slate-400 no-print">
-        <p class="font-medium text-gold-300/90">LAWANG WENGI — Sistem Manajemen Terpadu Bazar UMKM & Pentas Seni Malam</p>
-        <p class="mt-1 text-slate-400">by@kebek - 081329010779</p>
+      <footer class="px-4 sm:px-8 py-5 pb-24 lg:pb-6 border-t border-gold-500/25 bg-midnight-950/80 text-center text-xs no-print">
+        <p class="font-semibold text-gold-300 tracking-wide">LAWANG WENGI — Sistem Manajemen Terpadu Bazar UMKM & Pentas Seni Malam</p>
+        <p class="mt-1.5 inline-block px-3 py-1 rounded-full bg-gold-500/15 border border-gold-500/35 font-bold text-gold-300 tracking-wider">by@kebek - 081329010779</p>
       </footer>
     </div>
   </div>
@@ -2091,11 +2092,11 @@
      */
     class AppConfig {
       static STORAGE_KEY = 'LAWANG_WENGI_DB_V1';
-      static GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbx_DEFAULT_PLACEHOLDER/exec';
+      static GAS_WEBAPP_URL = 'DEFAULT_PLACEHOLDER_GAS_WEBAPP_URL';
 
-      static formatRupiah(num) {
-        const val = Number(num) || 0;
-        return 'Rp ' + val.toLocaleString('id-ID');
+      static formatRupiah(amount) {
+        const num = Number(amount) || 0;
+        return 'Rp ' + num.toLocaleString('id-ID');
       }
 
       static formatDateIndo(dateStr) {
