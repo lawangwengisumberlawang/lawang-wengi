@@ -658,24 +658,15 @@
       overflow-y: auto !important;
       -webkit-overflow-scrolling: touch !important;
       touch-action: pan-y !important;
-      pointer-events: auto !important;
       align-items: flex-start !important;
       justify-content: center !important;
       padding: 1rem !important;
     }
-    [id^="modal"] > div {
-      position: relative !important;
-      z-index: 10000 !important;
-      margin: auto !important;
-      pointer-events: auto !important;
-      touch-action: auto !important;
-      box-sizing: border-box !important;
-      max-width: 100% !important;
+    [id^="modal"].hidden {
+      display: none !important;
+      pointer-events: none !important;
     }
-    [id^="modal"] form,
-    [id^="modal"] form > div,
-    [id^="modal"] form .grid > div {
-      min-width: 0 !important;
+    [id^="modal"]:not(.hidden) {
       pointer-events: auto !important;
     }
     [id^="modal"] input,
@@ -3274,54 +3265,44 @@
         }
       }
 
+      static html5QrInstance = null;
+
       static switchTab(tabName) {
         if (tabName === 'pengaturan' && !this.isAdminUnlocked) {
-          this.pendingSettingsSubMenu = null;
-          this.pendingPostAuthAction = null;
+          this.pendingPostAuthAction = () => this.switchTab('pengaturan');
           this.openAdminAuthModal();
           return;
         }
 
-        if (tabName !== 'pengaturan') {
-          this.closeAllSubMenus();
-        }
-
-        document.querySelectorAll('.tab-pane').forEach(el => el.classList.add('hidden'));
-        const targetTab = document.getElementById(`tab-${tabName}`);
-        if (targetTab) targetTab.classList.remove('hidden');
+        document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.add('hidden'));
+        const target = document.getElementById(`tab-${tabName}`);
+        if (target) target.classList.remove('hidden');
 
         document.querySelectorAll('.nav-btn').forEach(btn => {
-          const isMatch = btn.getAttribute('data-nav') === tabName;
-          const isMobileNav = btn.closest('#mobileBottomNav');
-          if (isMobileNav) {
-            btn.classList.toggle('mobile-tab-active', isMatch);
-            btn.classList.toggle('text-gold-300', isMatch);
-            btn.classList.toggle('font-bold', isMatch);
-            btn.classList.toggle('text-slate-400', !isMatch);
-          } else {
-            btn.classList.toggle('desktop-tab-active', isMatch);
-            btn.classList.toggle('bg-gold-500/15', isMatch);
-            btn.classList.toggle('text-gold-300', isMatch);
-            btn.classList.toggle('border', isMatch);
-            btn.classList.toggle('border-gold-500/35', isMatch);
-            btn.classList.toggle('text-slate-300', !isMatch);
-          }
+          const isMatch = btn.dataset.nav === tabName;
+          btn.classList.toggle('desktop-tab-active', isMatch);
+          btn.classList.toggle('mobile-tab-active', isMatch);
+          btn.classList.toggle('bg-gold-500/15', isMatch);
+          btn.classList.toggle('text-gold-300', isMatch);
+          btn.classList.toggle('text-slate-300', !isMatch);
         });
 
         const titles = {
           dashboard: ['Dashboard Eksekutif', 'Ringkasan operasional bazar UMKM, jadwal panggung, dan arus kas kegiatan'],
-          umkm: ['Manajemen Bazar UMKM', 'Pemetaan lapak, pendataan pelaku usaha, dan status pembayaran sewa'],
-          seni: ['Pentas Seni & Rundown', 'Jadwal pertunjukan malam, status soundcheck, dan kebutuhan panggung'],
-          galeri: ['Galeri Foto', 'Dokumentasi kegiatan tersusun otomatis berdasarkan folder tanggal pelaksanaan'],
-          pengaturan: ['Pengaturan & Data', 'Konfigurasi profil kegiatan, buku kas operasional, dan cadangan data']
+          umkm: ['Manajemen Bazar UMKM', 'Direktori tenant, denah lapak, dan status pembayaran registrasi'],
+          seni: ['Pentas Seni & Rundown', 'Jadwal tampil malam dan manajemen talenta panggung'],
+          galeri: ['Galeri Foto', 'Arsip dokumentasi suasana kegiatan malam LAWANG WENGI'],
+          pengaturan: ['Pengaturan & Data', 'Profil acara, buku kas operasional, dan cadangan database']
         };
+        const titleEl = document.getElementById('pageHeaderTitle');
+        const subEl = document.getElementById('pageHeaderSubtitle');
+        if (titleEl && titles[tabName]) titleEl.textContent = titles[tabName][0];
+        if (subEl && titles[tabName]) subEl.textContent = titles[tabName][1];
 
-        if (titles[tabName]) {
-          document.getElementById('pageHeaderTitle').textContent = titles[tabName][0];
-          document.getElementById('pageHeaderSubtitle').textContent = titles[tabName][1];
+        if (tabName === 'pengaturan' && !this.activeSubMenu) {
+          this.openSettingsSubMenu('profil');
         }
-
-        if (tabName === 'dashboard') UIRenderer.renderDashboard();
+        if (window.lucide) lucide.createIcons();
       }
 
       static openAdminAuthModal() {
@@ -3330,34 +3311,31 @@
         if (input) input.value = '';
         if (err) err.classList.add('hidden');
         this.openModal('modalAdminAuth');
-        setTimeout(() => input && input.focus(), 100);
+        setTimeout(() => { if (input) input.focus(); }, 150);
       }
 
       static verifyAdminPassword(event) {
         event.preventDefault();
-        const inputVal = document.getElementById('inputAdminPassword').value.trim();
-        const savedPass = StorageService.getData().settings.adminPassword || 'km29';
+        const db = StorageService.getData();
+        const input = document.getElementById('inputAdminPassword');
+        const err = document.getElementById('errAdminPassword');
+        const expected = String(db.settings.adminPassword || 'km29').trim();
 
-        if (inputVal === savedPass) {
+        if (input && input.value.trim() === expected) {
           this.isAdminUnlocked = true;
           this.closeModal('modalAdminAuth');
           UIRenderer.updateAdminLockUI();
-          UIRenderer.showToast('Akses Admin berhasil dibuka.', 'success');
+          UIRenderer.showToast('Akses Pengaturan Admin dibuka.', 'success');
 
           if (typeof this.pendingPostAuthAction === 'function') {
-            const callback = this.pendingPostAuthAction;
+            const cb = this.pendingPostAuthAction;
             this.pendingPostAuthAction = null;
-            callback();
-            return;
-          }
-
-          this.switchTab('pengaturan');
-          if (this.pendingSettingsSubMenu) {
-            this.toggleSubMenu(this.pendingSettingsSubMenu, true);
-            this.pendingSettingsSubMenu = null;
+            cb();
+          } else {
+            this.switchTab('pengaturan');
           }
         } else {
-          document.getElementById('errAdminPassword').classList.remove('hidden');
+          if (err) err.classList.remove('hidden');
         }
       }
 
@@ -3365,140 +3343,248 @@
         this.isAdminUnlocked = false;
         this.closeAllSubMenus();
         UIRenderer.updateAdminLockUI();
-        UIRenderer.showToast('Akses pengaturan dikunci kembali.', 'success');
         this.switchTab('dashboard');
+        UIRenderer.showToast('Akses Pengaturan berhasil dikunci.', 'success');
       }
 
-      static openSettingsSubMenu(subKey) {
+      static openSettingsSubMenu(subName) {
         if (!this.isAdminUnlocked) {
-          this.pendingSettingsSubMenu = subKey;
+          this.pendingPostAuthAction = () => {
+            this.switchTab('pengaturan');
+            this.openSettingsSubMenu(subName);
+          };
           this.openAdminAuthModal();
           return;
         }
-        this.switchTab('pengaturan');
-        this.toggleSubMenu(subKey, true);
-      }
-
-      static toggleSubMenu(subKey, forceOpen = false) {
-        const targetPanel = document.getElementById(`subpanel-${subKey}`);
-        if (!targetPanel) return;
-
-        const isAlreadyOpen = !targetPanel.classList.contains('hidden');
         this.closeAllSubMenus();
+        const panel = document.getElementById(`subpanel-${subName}`);
+        if (panel) panel.classList.remove('hidden');
+        this.activeSubMenu = subName;
 
-        if (!isAlreadyOpen || forceOpen) {
-          targetPanel.classList.remove('hidden');
-          this.activeSubMenu = subKey;
-
-          const sideBtn = document.getElementById(`btnToggle${subKey.charAt(0).toUpperCase() + subKey.slice(1)}`);
-          if (sideBtn) {
-            sideBtn.classList.add('subnav-active', 'bg-gold-500/15', 'text-gold-300', 'font-semibold');
-            sideBtn.classList.remove('text-slate-400');
-          }
-          const mobBtn = document.getElementById(`mobileSubBtn-${subKey}`);
-          if (mobBtn) {
-            mobBtn.classList.add('border-gold-400', 'bg-midnight-800');
-          }
-          if (subKey === 'kas') {
-            StorageService.pullFromGas(false);
-          }
+        const sideBtnMap = { profil: 'btnToggleProfil', kas: 'btnToggleKas', backup: 'btnToggleBackup' };
+        const sideBtn = document.getElementById(sideBtnMap[subName]);
+        if (sideBtn) {
+          sideBtn.classList.add('subnav-active', 'bg-gold-500/15', 'text-gold-300', 'font-semibold');
+          sideBtn.classList.remove('text-slate-400');
         }
-      }
+        const mobBtn = document.getElementById(`mobileSubBtn-${subName}`);
+        if (mobBtn) mobBtn.classList.add('border-gold-400', 'bg-midnight-800');
 
-      static async stopQrCamera() {
-        if (this.html5QrInstance) {
-          try {
-            if (this.html5QrInstance.isScanning) {
-              await this.html5QrInstance.stop();
-            }
-            this.html5QrInstance.clear();
-          } catch (e) {}
-          this.html5QrInstance = null;
+        if (subName === 'kas') {
+          UIRenderer.renderFinanceTable();
+          StorageService.pullFromGas(false);
         }
-      }
-
-      static async closeQrScannerModal() {
-        await this.stopQrCamera();
-        this.closeModal('modalQrScanner');
-      }
-
-      static submitManualQrLookup() {
-        const val = document.getElementById('manualScanBoothInput')?.value.trim();
-        if (!val) {
-          UIRenderer.showToast('Masukkan nomor lapak atau ID E-Pass terlebih dahulu.', 'error');
-          return;
-        }
-        this.handleQrScanSuccess(val);
-      }
-
-      static async handleQrScanSuccess(rawText) {
-        const cleanText = String(rawText || '').trim();
-        const db = StorageService.getData();
-        let tenant = null;
-
-        if (cleanText.includes('|')) {
-          const parts = cleanText.split('|');
-          const scannedId = parts[0].trim();
-          const lapakPart = (parts[1] || '').replace(/[^0-9]/g, '');
-          tenant = db.umkm.find(u => u.id === scannedId) ||
-                   (lapakPart ? db.umkm.find(u => Number(u.booth) === Number(lapakPart)) : null);
-        } else if (/^\d+$/.test(cleanText)) {
-          tenant = db.umkm.find(u => Number(u.booth) === Number(cleanText));
-        } else {
-          tenant = db.umkm.find(u => u.id.toLowerCase() === cleanText.toLowerCase() || u.name.toLowerCase() === cleanText.toLowerCase());
-        }
-
-        if (!tenant) {
-          UIRenderer.showToast(`Data tenant UMKM tidak ditemukan untuk kode: ${cleanText}`, 'error');
-          return;
-        }
-
-        await this.closeQrScannerModal();
-
-        const todayWib = new Intl.DateTimeFormat('en-CA', {
-          timeZone: 'Asia/Jakarta',
-          year: 'numeric',
-          month: '2-digit',
-          day: '2-digit'
-        }).format(new Date());
-
-        const alreadyPaidToday = db.finance.some(f =>
-          f.type === 'Pemasukan' &&
-          f.date === todayWib &&
-          (f.boothNumber === Number(tenant.booth) ||
-            String(f.desc || '').startsWith(`Retribusi - Lapak #${tenant.booth} (`))
-        );
-
-        if (alreadyPaidToday) {
-          UIRenderer.showToast(
-            `Lapak #${tenant.booth} (${tenant.name}) sudah melakukan pembayaran retribusi hari ini (${AppConfig.formatDateIndo(todayWib)}).`,
-            'error'
-          );
-          return;
-        }
-
-        this.isAdminUnlocked = true;
-        UIRenderer.updateAdminLockUI();
-        this.switchTab('pengaturan');
-        this.toggleSubMenu('kas', true);
-
-        const uraianRetribusi = `Retribusi - Lapak #${tenant.booth} (${tenant.name} / ${tenant.owner})`;
-        this.openFinanceModal({
-          type: 'Pemasukan',
-          date: todayWib,
-          desc: uraianRetribusi
-        });
-
-        UIRenderer.showToast(`Berhasil scan Lapak #${tenant.booth} (${tenant.name}). Silakan isi nominal retribusi.`, 'success');
+        if (window.lucide) lucide.createIcons();
       }
 
       static saveFinance(event) {
         event.preventDefault();
         const db = StorageService.getData();
+        const id = document.getElementById('finId').value;
         const type = document.getElementById('finType').value;
         const date = document.getElementById('finDate').value || db.settings.eventDate;
         const desc = document.getElementById('finDesc').value.trim();
         const amount = Number(document.getElementById('finAmount').value);
+
+        const errDesc = document.getElementById('errFinDesc');
+        const errAmt = document.getElementById('errFinAmount');
+        if (errDesc) errDesc.classList.add('hidden');
+        if (errAmt) errAmt.classList.add('hidden');
+
+        let valid = true;
+        if (!desc) {
+          if (errDesc) { errDesc.textContent = 'Uraian transaksi wajib diisi.'; errDesc.classList.remove('hidden'); }
+          valid = false;
+        }
+        if (!amount || amount <= 0) {
+          if (errAmt) { errAmt.textContent = 'Nominal harus lebih dari 0.'; errAmt.classList.remove('hidden'); }
+          valid = false;
+        }
+        if (!valid) return;
+
+        if (id) {
+          const idx = db.finance.findIndex(f => f.id === id);
+          if (idx !== -1) db.finance[idx] = { ...db.finance[idx], type, date, desc, amount };
+        } else {
+          db.finance.push({ id: AppConfig.generateId('LW-KAS'), type, date, category: 'Operasional', desc, amount });
+        }
+
+        StorageService.saveData(db, true);
+        this.closeModal('modalFinance');
+        UIRenderer.renderFinanceTable();
+        UIRenderer.renderDashboard();
+        UIRenderer.showToast('Transaksi kas berhasil disimpan.', 'success');
+      }
+
+      static deleteFinance(id) {
+        this.requireAdmin(() => {
+          this.openConfirm('Hapus Transaksi Kas?', 'Catatan transaksi ini akan dihapus permanen.', () => {
+            const db = StorageService.getData();
+            db.finance = db.finance.filter(f => f.id !== id);
+            StorageService.saveData(db, true);
+            UIRenderer.renderFinanceTable();
+            UIRenderer.renderDashboard();
+            UIRenderer.showToast('Transaksi kas dihapus.', 'success');
+          });
+        });
+      }
+
+      static async stopQrCamera() {
+        if (this.html5QrInstance) {
+          try {
+            await this.html5QrInstance.stop();
+            await this.html5QrInstance.clear();
+          } catch (_) {}
+          this.html5QrInstance = null;
+        }
+      }
+
+      static closeQrScannerModal() {
+        this.stopQrCamera();
+        this.closeModal('modalQrScanner');
+      }
+
+      static handleQrScanSuccess(decodedText) {
+        const text = String(decodedText || '').trim();
+        this.closeQrScannerModal();
+        const db = StorageService.getData();
+        const idPart = text.split('|')[0].trim();
+        const boothMatch = text.match(/LAPAK-(\d+)/i);
+        const tenant = db.umkm.find(u =>
+          u.id === idPart ||
+          (boothMatch && Number(u.booth) === Number(boothMatch[1])) ||
+          String(u.booth) === text
+        );
+        if (!tenant) {
+          UIRenderer.showToast('Data tenant UMKM tidak ditemukan dari QR tersebut.', 'error');
+          return;
+        }
+        this.openFinanceModal({
+          type: 'Pemasukan',
+          desc: `Retribusi Lapak #${tenant.booth} — ${tenant.name}`
+        });
+      }
+
+      static submitManualQrLookup() {
+        const val = (document.getElementById('manualScanBoothInput')?.value || '').trim();
+        if (!val) {
+          UIRenderer.showToast('Masukkan nomor lapak atau ID E-Pass.', 'error');
+          return;
+        }
+        this.handleQrScanSuccess(val);
+      }
+
+      static openModal(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+        document.body.classList.add('modal-is-open');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      static closeModal(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+        const anyOpen = document.querySelector('[id^="modal"]:not(.hidden)');
+        if (!anyOpen) document.body.classList.remove('modal-is-open');
+      }
+
+      static closeAllSubMenus() {
+        document.querySelectorAll('.settings-subpanel').forEach(p => p.classList.add('hidden'));
+        document.querySelectorAll('.subnav-btn').forEach(b => {
+          b.classList.remove('subnav-active', 'bg-gold-500/15', 'text-gold-300', 'font-semibold');
+          b.classList.add('text-slate-400');
+        });
+        ['profil', 'kas', 'backup'].forEach(k => {
+          const mobBtn = document.getElementById(`mobileSubBtn-${k}`);
+          if (mobBtn) mobBtn.classList.remove('border-gold-400', 'bg-midnight-800');
+        });
+        this.activeSubMenu = null;
+      }
+
+      static openConfirm(title, message, onConfirm) {
+        document.getElementById('confirmTitle').textContent = title || 'Konfirmasi';
+        document.getElementById('confirmMessage').textContent = message || 'Apakah Anda yakin?';
+        this.pendingActionCallback = onConfirm;
+        const okBtn = document.getElementById('confirmOkBtn');
+        if (okBtn) {
+          okBtn.onclick = () => {
+            this.closeModal('modalConfirm');
+            if (typeof this.pendingActionCallback === 'function') {
+              const cb = this.pendingActionCallback;
+              this.pendingActionCallback = null;
+              cb();
+            }
+          };
+        }
+        this.openModal('modalConfirm');
+      }
+
+      static requireAdmin(callback) {
+        if (this.isAdminUnlocked) {
+          callback();
+        } else {
+          this.pendingPostAuthAction = callback;
+          this.openAdminAuthModal();
+        }
+      }
+
+      static handleBoothClick(boothNumber) {
+        const db = StorageService.getData();
+        const tenant = db.umkm.find(u => Number(u.booth) === Number(boothNumber));
+        if (tenant) {
+          this.openEpassModal('UMKM', tenant.id);
+        } else {
+          this.requireAdmin(() => {
+            this.openUmkmModal(null, boothNumber);
+          });
+        }
+      }
+
+      static openUmkmModal(id = null, presetBooth = null) {
+        this.requireAdmin(() => {
+          const db = StorageService.getData();
+          const form = document.getElementById('formUmkm');
+          if (form) form.reset();
+          document.querySelectorAll('#formUmkm [id^="errUmkm"]').forEach(el => el.classList.add('hidden'));
+
+          if (id) {
+            const item = db.umkm.find(u => u.id === id);
+            if (!item) return;
+            document.getElementById('modalUmkmTitle').textContent = `Edit Tenant Lapak #${item.booth}`;
+            document.getElementById('umkmId').value = item.id;
+            document.getElementById('umkmBooth').value = item.booth;
+            document.getElementById('umkmCategory').value = item.category || '';
+            document.getElementById('umkmName').value = item.name || '';
+            document.getElementById('umkmOwner').value = item.owner || '';
+            document.getElementById('umkmPhone').value = item.phone || '';
+            document.getElementById('umkmProduct').value = item.product || '';
+            document.getElementById('umkmFee').value = item.fee ?? 0;
+            document.getElementById('umkmStatus').value = item.status || '';
+          } else {
+            document.getElementById('modalUmkmTitle').textContent = 'Tambah Tenant UMKM Baru';
+            document.getElementById('umkmId').value = '';
+            document.getElementById('umkmBooth').value = presetBooth || '';
+          }
+          this.openModal('modalUmkm');
+        });
+      }
+
+      static saveUmkm(event) {
+        event.preventDefault();
+        const db = StorageService.getData();
+        const id = document.getElementById('umkmId').value;
+        const booth = Number(document.getElementById('umkmBooth').value);
+        const category = document.getElementById('umkmCategory').value;
+        const name = document.getElementById('umkmName').value.trim();
+        const owner = document.getElementById('umkmOwner').value.trim();
+        const phone = document.getElementById('umkmPhone').value.trim();
+        const product = document.getElementById('umkmProduct').value.trim();
+        const fee = Number(document.getElementById('umkmFee').value);
+        const status = document.getElementById('umkmStatus').value;
 
         let valid = true;
         const showErr = (eid, msg) => {
@@ -3506,55 +3592,226 @@
           if (el) { el.textContent = msg; el.classList.remove('hidden'); }
           valid = false;
         };
+        document.querySelectorAll('#formUmkm [id^="errUmkm"]').forEach(el => el.classList.add('hidden'));
 
-        if (!desc) showErr('errFinDesc', 'Uraian transaksi wajib diisi.');
-        if (!amount || amount <= 0) showErr('errFinAmount', 'Nominal harus lebih dari 0.');
+        if (!booth || booth < 1) showErr('errUmkmBooth', 'Nomor lapak wajib diisi (>= 1).');
+        if (!category) showErr('errUmkmCategory', 'Pilih kategori usaha.');
+        if (!name) showErr('errUmkmName', 'Nama usaha wajib diisi.');
+        if (!owner) showErr('errUmkmOwner', 'Nama pemilik wajib diisi.');
+        if (!phone) showErr('errUmkmPhone', 'Nomor WhatsApp wajib diisi.');
+        if (!product) showErr('errUmkmProduct', 'Produk utama wajib diisi.');
+        if (isNaN(fee) || fee < 0) showErr('errUmkmFee', 'Biaya registrasi tidak valid.');
+        if (!status) showErr('errUmkmStatus', 'Pilih status bayar.');
         if (!valid) return;
 
-        const retribusiMatch = desc.match(/^Retribusi\s*-\s*Lapak\s*#(\d+)/i);
-        let boothNumber = null;
-        if (type === 'Pemasukan' && retribusiMatch) {
-          boothNumber = Number(retribusiMatch[1]);
-          const duplicateRetribusi = db.finance.some(f =>
-            f.type === 'Pemasukan' &&
-            f.date === date &&
-            (f.boothNumber === boothNumber ||
-              new RegExp(`^Retribusi\\s*-\\s*Lapak\\s*#${boothNumber}\\b`, 'i').test(String(f.desc || '')))
-          );
-          if (duplicateRetribusi) {
-            UIRenderer.showToast(
-              `Pembayaran retribusi Lapak #${boothNumber} untuk tanggal ${AppConfig.formatDateIndo(date)} sudah tercatat (maksimal 1x per hari).`,
-              'error'
-            );
-            return;
-          }
+        const conflict = db.umkm.find(u => Number(u.booth) === booth && u.id !== id);
+        if (conflict) {
+          showErr('errUmkmBooth', `Lapak #${booth} sudah dipakai oleh ${conflict.name}.`);
+          return;
         }
 
-        const newRecord = {
-          id: AppConfig.generateId('LW-FIN'),
-          type,
-          date,
-          category: boothNumber ? 'Retribusi UMKM' : 'Operasional',
-          desc,
-          amount
-        };
-        if (boothNumber) newRecord.boothNumber = boothNumber;
-
-        db.finance.push(newRecord);
+        if (id) {
+          const idx = db.umkm.findIndex(u => u.id === id);
+          if (idx !== -1) db.umkm[idx] = { ...db.umkm[idx], booth, category, name, owner, phone, product, fee, status };
+        } else {
+          db.umkm.push({ id: AppConfig.generateId('LW-UMKM'), booth, category, name, owner, phone, product, fee, status, omzet: 0 });
+        }
 
         StorageService.saveData(db, true);
-        this.closeModal('modalFinance');
+        this.closeModal('modalUmkm');
         UIRenderer.refreshAll();
-        UIRenderer.showToast('Transaksi kas berhasil dicatat.', 'success');
+        UIRenderer.showToast('Data tenant UMKM berhasil disimpan.', 'success');
       }
 
-      static deleteFinance(id) {
-        this.openConfirm('Hapus Transaksi Kas?', 'Catatan transaksi ini akan dihapus dari buku kas.', () => {
+      static deleteUmkm(id) {
+        this.requireAdmin(() => {
+          this.openConfirm('Hapus Data UMKM?', 'Tenant ini akan dihapus dari daftar & denah lapak.', () => {
+            const db = StorageService.getData();
+            db.umkm = db.umkm.filter(u => u.id !== id);
+            StorageService.saveData(db, true);
+            UIRenderer.refreshAll();
+            UIRenderer.showToast('Data UMKM dihapus.', 'success');
+          });
+        });
+      }
+
+      static openSeniModal(id = null) {
+        this.requireAdmin(() => {
           const db = StorageService.getData();
-          db.finance = db.finance.filter(f => f.id !== id);
-          StorageService.saveData(db, true);
-          UIRenderer.refreshAll();
-          UIRenderer.showToast('Transaksi kas dihapus.', 'success');
+          const form = document.getElementById('formSeni');
+          if (form) form.reset();
+          document.querySelectorAll('#formSeni [id^="errSeni"]').forEach(el => el.classList.add('hidden'));
+
+          if (id) {
+            const item = db.seni.find(s => s.id === id);
+            if (!item) return;
+            document.getElementById('modalSeniTitle').textContent = 'Edit Jadwal Pentas Seni';
+            document.getElementById('seniId').value = item.id;
+            document.getElementById('seniName').value = item.name || '';
+            document.getElementById('seniGenre').value = item.genre || '';
+            document.getElementById('seniCoordinator').value = item.coordinator || '';
+            document.getElementById('seniPhone').value = item.phone || '';
+            document.getElementById('seniDate').value = item.date || db.settings.eventDate || '';
+            document.getElementById('seniTech').value = item.tech || '';
+          } else {
+            document.getElementById('modalSeniTitle').textContent = 'Tambah Jadwal Pentas Seni';
+            document.getElementById('seniId').value = '';
+            document.getElementById('seniDate').value = db.settings.eventDate || '';
+          }
+          this.openModal('modalSeni');
+        });
+      }
+
+      static saveSeni(event) {
+        event.preventDefault();
+        const db = StorageService.getData();
+        const id = document.getElementById('seniId').value;
+        const name = document.getElementById('seniName').value.trim();
+        const genre = document.getElementById('seniGenre').value.trim();
+        const coordinator = document.getElementById('seniCoordinator').value.trim();
+        const phone = document.getElementById('seniPhone').value.trim();
+        const date = document.getElementById('seniDate').value;
+        const tech = document.getElementById('seniTech').value.trim();
+
+        let valid = true;
+        const showErr = (eid, msg) => {
+          const el = document.getElementById(eid);
+          if (el) { el.textContent = msg; el.classList.remove('hidden'); }
+          valid = false;
+        };
+        document.querySelectorAll('#formSeni [id^="errSeni"]').forEach(el => el.classList.add('hidden'));
+
+        if (!name) showErr('errSeniName', 'Nama penampil wajib diisi.');
+        if (!genre) showErr('errSeniGenre', 'Genre wajib diisi.');
+        if (!coordinator) showErr('errSeniCoordinator', 'Nama koordinator wajib diisi.');
+        if (!phone) showErr('errSeniPhone', 'Nomor WhatsApp wajib diisi.');
+        if (!date) showErr('errSeniDate', 'Tanggal pentas wajib diisi.');
+        if (!valid) return;
+
+        if (id) {
+          const idx = db.seni.findIndex(s => s.id === id);
+          if (idx !== -1) db.seni[idx] = { ...db.seni[idx], name, genre, coordinator, phone, date, tech };
+        } else {
+          db.seni.push({ id: AppConfig.generateId('LW-SENI'), name, genre, coordinator, phone, date, tech, startTime: '', duration: 20, status: 'Siap' });
+        }
+
+        StorageService.saveData(db, true);
+        this.closeModal('modalSeni');
+        UIRenderer.refreshAll();
+        UIRenderer.showToast('Jadwal pentas seni berhasil disimpan.', 'success');
+      }
+
+      static deleteSeni(id) {
+        this.requireAdmin(() => {
+          this.openConfirm('Hapus Jadwal Seni?', 'Data penampil ini akan dihapus dari rundown.', () => {
+            const db = StorageService.getData();
+            db.seni = db.seni.filter(s => s.id !== id);
+            StorageService.saveData(db, true);
+            UIRenderer.refreshAll();
+            UIRenderer.showToast('Jadwal seni dihapus.', 'success');
+          });
+        });
+      }
+
+      static openFinanceModal(preset = null) {
+        const db = StorageService.getData();
+        const form = document.getElementById('formFinance');
+        if (form) form.reset();
+        document.getElementById('errFinDesc')?.classList.add('hidden');
+        document.getElementById('errFinAmount')?.classList.add('hidden');
+        document.getElementById('finId').value = '';
+        document.getElementById('finType').value = (preset && preset.type) ? preset.type : 'Pemasukan';
+        document.getElementById('finDate').value = (preset && preset.date) ? preset.date : (db.settings.eventDate || '');
+        document.getElementById('finDesc').value = (preset && preset.desc) ? preset.desc : '';
+        document.getElementById('finAmount').value = '';
+        this.openModal('modalFinance');
+      }
+
+      static openGalleryModal() {
+        const db = StorageService.getData();
+        const form = document.getElementById('formGallery');
+        if (form) form.reset();
+        document.getElementById('galEventDate').value = db.settings.eventDate || '';
+        this.openModal('modalGallery');
+      }
+
+      static saveSettings(event) {
+        event.preventDefault();
+        const db = StorageService.getData();
+        db.settings.eventName = document.getElementById('setEventName').value.trim() || 'LAWANG WENGI';
+        db.settings.eventDate = document.getElementById('setEventDate').value;
+        db.settings.eventLocation = document.getElementById('setEventLocation').value.trim();
+        db.settings.totalBooths = Math.max(1, Number(document.getElementById('setTotalBooths').value) || 40);
+        db.settings.taglineLine1 = document.getElementById('setTaglineLine1').value.trim();
+        db.settings.taglineLine2 = document.getElementById('setTaglineLine2').value.trim();
+        db.settings.adminPassword = document.getElementById('setAdminPassword').value.trim() || 'km29';
+
+        StorageService.saveData(db, true);
+        UIRenderer.refreshAll();
+        UIRenderer.showToast('Profil & pengaturan berhasil disimpan.', 'success');
+      }
+
+      static livePreviewTagline() {
+        const t1 = document.getElementById('setTaglineLine1')?.value || '';
+        const t2 = document.getElementById('setTaglineLine2')?.value || '';
+        const el1 = document.getElementById('sidebarLogoTaglineLine1');
+        const el2 = document.getElementById('sidebarLogoTaglineLine2');
+        if (el1) el1.textContent = t1;
+        if (el2) el2.textContent = t2;
+      }
+
+      static handleLogoUpload(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const db = StorageService.getData();
+          db.settings.customLogo = e.target.result;
+          StorageService.saveData(db, false);
+          UIRenderer.applySettingsToUI();
+          UIRenderer.showToast('Logo kustom berhasil diperbarui.', 'success');
+        };
+        reader.readAsDataURL(file);
+      }
+
+      static resetLogoDefault() {
+        const db = StorageService.getData();
+        db.settings.customLogo = '';
+        StorageService.saveData(db, false);
+        ['sidebarLogoImg', 'mobileLogoImg', 'epassLogoImg'].forEach(id => {
+          const img = document.getElementById(id);
+          if (img) img.src = 'Logo Gerbang Malam LAWANG WENGI_2.png';
+        });
+        UIRenderer.showToast('Logo dikembalikan ke default.', 'success');
+      }
+
+      static openQrScannerModal() {
+        this.requireAdmin(() => {
+          const errBox = document.getElementById('qrCameraErrorBox');
+          if (errBox) { errBox.classList.add('hidden'); errBox.textContent = ''; }
+          const manualInput = document.getElementById('manualScanBoothInput');
+          if (manualInput) manualInput.value = '';
+          this.openModal('modalQrScanner');
+
+          if (typeof Html5Qrcode !== 'undefined') {
+            setTimeout(async () => {
+              try {
+                await this.stopQrCamera();
+                this.html5QrInstance = new Html5Qrcode('qrReaderContainer');
+                await this.html5QrInstance.start(
+                  { facingMode: 'environment' },
+                  { fps: 10, qrbox: { width: 220, height: 220 } },
+                  (decodedText) => this.handleQrScanSuccess(decodedText),
+                  () => {}
+                );
+              } catch (err) {
+                if (errBox) {
+                  errBox.textContent = 'Kamera tidak tersedia / izin ditolak. Anda tetap dapat memasukkan nomor lapak secara manual di bawah.';
+                  errBox.classList.remove('hidden');
+                }
+              }
+            }, 200);
+          }
         });
       }
 
